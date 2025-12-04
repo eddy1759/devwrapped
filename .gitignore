@@ -1,0 +1,14 @@
+.env.local
+.next/
+node_modules/
+dist/
+.vscode/
+.DS_Store
+coverage/
+*.log
+*.lock
+.env
+.env.*.local
+*.yaml
+*.yml
+.next
