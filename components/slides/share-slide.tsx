@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from "react"
 import { SlideWrapper } from "@/components/slide-wrapper"
-import { Twitter, Linkedin, Link2, Sparkles, Download, Flame, Check } from "lucide-react"
+import { Twitter, Linkedin, Link2, Sparkles, Download, Flame, Check, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toPng } from "html-to-image"
 import type { GitHubUser, GitHubStats } from "@/lib/types"
@@ -46,6 +46,10 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
     setTimeout(() => setIsCopied(false), 2000)
   }
 
+  const handleStarRepo = () => {
+    window.open("https://github.com/eddy1759/devwrapped", "_blank", "noopener,noreferrer")
+  }
+
   const handleDownload = useCallback(async () => {
     if (cardRef.current === null) {
       return
@@ -54,11 +58,10 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
     try {
       setIsDownloading(true)
       
-      // Convert the specific div to a PNG data URL
       const dataUrl = await toPng(cardRef.current, { 
         cacheBust: true, 
-        backgroundColor: '#09090b', // Force dark background color (tailwind bg-background)
-        pixelRatio: 2 // Higher resolution
+        backgroundColor: '#09090b',
+        pixelRatio: 2
       })
       
       const link = document.createElement('a')
@@ -76,8 +79,6 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
     <SlideWrapper className="text-center">
       <div className="space-y-6 flex flex-col items-center">
         
-        {/* --- CAPTURE AREA START --- */}
-        {/* We wrap the visual stats in a div with a ref to capture it */}
         <div 
           ref={cardRef} 
           className="bg-card border border-border rounded-xl p-8 w-full max-w-sm shadow-2xl space-y-4"
@@ -91,7 +92,7 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
           <div className="space-y-2">
             <h2 className="text-3xl font-bold text-foreground">That's a wrap! 🎁</h2>
             <p className="text-muted-foreground">
-              <span className="text-primary font-bold">#DevWrapped2024</span>
+              <span className="text-primary font-bold">#DevWrapped2025</span>
             </p>
           </div>
 
@@ -122,9 +123,7 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
             </p>
           </div>
         </div>
-        {/* --- CAPTURE AREA END --- */}
-
-        {/* Action Buttons (Excluded from PNG) */}
+        
         <div className="w-full max-w-sm space-y-3">
           <div className="flex gap-2">
             <Button onClick={() => handleShare("twitter")} className="flex-1 bg-[#1DA1F2] hover:bg-[#1a8cd8] text-white">
@@ -147,6 +146,16 @@ export function ShareSlide({ user, stats }: ShareSlideProps) {
               {isCopied ? "Copied!" : "Copy Link"}
             </Button>
           </div>
+
+          {/* GitHub Star Button */}
+          <Button 
+            variant="default" 
+            onClick={handleStarRepo}
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+          >
+            <Star className="h-4 w-4 mr-2 fill-current" />
+            Give us a star on GitHub ⭐
+          </Button>
         </div>
 
         <p className="text-xs text-muted-foreground/50 pt-4">
