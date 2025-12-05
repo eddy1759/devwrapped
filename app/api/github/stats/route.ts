@@ -81,16 +81,32 @@ export async function GET(request: Request) {
     const CURRENT_YEAR = new Date().getFullYear();
     const START_DATE = `${CURRENT_YEAR}-01-01`;
     const END_DATE = `${CURRENT_YEAR}-12-31`;
+
+    console.log(`📅 Date Range: ${START_DATE} to ${END_DATE}`);
     const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json" };
     const searchHeaders = { ...headers, Accept: "application/vnd.github.cloak-preview" };
 
+    const fetchJson = async (url: string, options?: RequestInit) => {
+        const res = await fetch(url, options);
+        
+        if (res.status === 401) {
+            console.error(`🚨 Token Expired for: ${url}`);
+            throw new Error("TOKEN_EXPIRED");
+        }
+        
+        if (!res.ok) {
+            console.error(`API Fail: ${url} - ${res.status} ${res.statusText}`);
+            return {}; 
+        }
+        return res.json();
+    };
+
     
-    const [commitsSearch, prsOpened, prsMerged, issues, _events, gqlData, recentRepos] = await Promise.all([
-      fetch(`https://api.github.com/search/commits?q=author:${username}+committer-date:${START_DATE}..${END_DATE}&sort=author-date&per_page=100`, { headers: searchHeaders }).then(r => r.json()),
-      fetch(`https://api.github.com/search/issues?q=author:${username}+type:pr+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }).then(r => r.json()),
-      fetch(`https://api.github.com/search/issues?q=author:${username}+type:pr+is:merged+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }).then(r => r.json()),
-      fetch(`https://api.github.com/search/issues?q=author:${username}+type:issue+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }).then(r => r.json()),
-      fetch(`https://api.github.com/users/${username}/events?per_page=100`, { headers }).then(r => r.json()),
+    const [commitsSearch, prsOpened, prsMerged, issues, gqlData, recentRepos] = await Promise.all([
+      fetchJson(`https://api.github.com/search/commits?q=author:${username}+committer-date:${START_DATE}..${END_DATE}&sort=author-date&per_page=100`, { headers: searchHeaders }),
+      fetchJson(`https://api.github.com/search/issues?q=author:${username}+type:pr+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }),
+      fetchJson(`https://api.github.com/search/issues?q=author:${username}+type:pr+is:merged+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }),
+      fetchJson(`https://api.github.com/search/issues?q=author:${username}+type:issue+created:${START_DATE}..${END_DATE}&per_page=1`, { headers }),
       fetch("https://api.github.com/graphql", {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify({ 
@@ -105,15 +121,14 @@ export async function GET(request: Request) {
             } 
           }` 
         })
-      }).then(res => res.json()),
-      fetch(`https://api.github.com/user/repos?per_page=100&sort=updated&type=all`, { headers }).then(r => r.json()),
+      }).then(res => res.json()).catch(e => { console.error("GraphQL Error", e); return {}; }),
+      fetchJson(`https://api.github.com/user/repos?per_page=100&sort=updated&type=all`, { headers }),
     ]);
-
     
     const safeRepos = Array.isArray(recentRepos) ? recentRepos : [];
     const activeRepos = safeRepos
       .filter((r: any) => r.pushed_at && new Date(r.pushed_at).getFullYear() === CURRENT_YEAR)
-      .slice(0, 20);
+      .slice(0, 15); // Limit to top 15 active repos
 
     const languagePromises = activeRepos.map((repo: any) =>
       fetch(repo.languages_url, { headers }).then((res) => res.ok ? res.json() : {}).catch(() => ({}))
@@ -190,11 +205,21 @@ export async function GET(request: Request) {
     const commitMessageCounts: Record<string, number> = {};
     const hourlyCommits: Record<number, number> = {};
 
+    const dayCounts: Record<string, number> = { 
+        "Sunday": 0, "Monday": 0, "Tuesday": 0, "Wednesday": 0, 
+        "Thursday": 0, "Friday": 0, "Saturday": 0 
+    };
+
     if (commitsSearch?.items) {
       for (const item of commitsSearch.items) {
         if (item.commit?.author?.date) {
-          const h = new Date(item.commit.author.date).getHours();
+          const dateObj = new Date(item.commit.author.date);
+          
+          const h = dateObj.getHours();
           hourlyCommits[h] = (hourlyCommits[h] || 0) + 1;
+
+          const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+            if (dayCounts[dayName] !== undefined) dayCounts[dayName]++;
         }
         
         let msg = item.commit?.message?.split("\n")[0]?.trim() || "";
@@ -207,6 +232,8 @@ export async function GET(request: Request) {
         }
       }
     }
+
+    const mostActiveDay = Object.keys(dayCounts).reduce((a, b) => dayCounts[a] > dayCounts[b] ? a : b, "Wednesday");
 
     const hourLabels = ["12am", "3am", "6am", "9am", "12pm", "3pm", "6pm", "9pm"];
     const hourlyActivity = hourLabels.map((label, i) => {
@@ -262,7 +289,7 @@ export async function GET(request: Request) {
           stars: r.stargazers_count || 0
         })),
       detectedFramework,
-      mostActiveDay: "Wednesday",
+      mostActiveDay: mostActiveDay,
       longestStreak,
       pullRequestsOpened: prsOpened?.total_count || 0,
       pullRequestsMerged: prsMerged?.total_count || 0,
@@ -270,17 +297,26 @@ export async function GET(request: Request) {
       starsReceived: safeRepos.reduce((sum: number, r: any) => sum + (r.stargazers_count || 0), 0),
     };
 
-    console.log(`Saving new stats for ${username}...`);
-    await sql`
-      INSERT INTO dev_wrapped_cache (username, data, expires_at)
-      VALUES (${username}, ${JSON.stringify(stats)}, NOW() + interval '1 day')
-      ON CONFLICT (username) 
-      DO UPDATE SET data = EXCLUDED.data, expires_at = EXCLUDED.expires_at
-    `;
+    if (stats.totalCommits > 0) {
+        console.log(`Saving new stats for ${username}...`);
+        await sql`
+            INSERT INTO dev_wrapped_cache (username, data, expires_at)
+            VALUES (${username}, ${JSON.stringify(stats)}, NOW() + interval '1 day')
+            ON CONFLICT (username) 
+            DO UPDATE SET data = EXCLUDED.data, expires_at = EXCLUDED.expires_at
+        `;
+    } else {
+        console.warn("⚠️ API returned 0 commits. Skipping cache save to prevent poisoning.");
+    }
 
     return NextResponse.json({ stats });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error fetching GitHub stats:", error);
+    
+    if (error.message === "TOKEN_EXPIRED") {
+        return NextResponse.json({ error: "Session expired. Please login again." }, { status: 401 });
+    }
+    
     return NextResponse.json({ error: "Failed to fetch stats" }, { status: 500 });
   }
 }
