@@ -31,13 +31,13 @@ export const metadata: Metadata = {
     ],
   },
   icons: {
-    icon: "/icon.png", // Simplified: Next.js handles sizes automatically if you put icon.png in /public
+    icon: "/icon.png",
     apple: "/apple-icon.png",
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090b", // Matches your dark bg
+  themeColor: "#09090b",
 }
 
 export default function RootLayout({
@@ -47,7 +47,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      {/* 3. Apply the font variables here */}
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground`} suppressHydrationWarning>
         {children}
         <Analytics />
