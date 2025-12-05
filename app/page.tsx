@@ -45,6 +45,12 @@ export default function DevWrapped() {
             setUser(data.user)
             setIsLoadingStats(true)
             const statsResponse = await fetch("/api/github/stats")
+            if (statsResponse.status === 401) {
+                console.error("Session expired, logging out...")
+                setUser(null)
+                setIsLoadingStats(false)
+                return 
+            }
             if (statsResponse.ok) {
               const statsData = await statsResponse.json()
               setStats(statsData.stats)
