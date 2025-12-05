@@ -29,7 +29,7 @@ export function LoginScreen() {
                 <h1 className="text-4xl font-bold text-foreground">
                   Dev<span className="text-primary">Wrapped</span>
                 </h1>
-                <p className="text-xl font-bold text-accent">2024</p>
+                <p className="text-xl font-bold text-accent">{new Date().getFullYear()}</p>
               </div>
 
               {/* Description */}
