@@ -59,7 +59,7 @@ export function LoginScreen() {
 
               {/* Decorative code comment */}
               <div className="pt-4 font-mono text-xs text-muted-foreground/30">
-                <code>{"// git commit -m 'unwrap my 2024'"}</code>
+                <code>{"// git commit -m 'unwrap my 2025'"}</code>
               </div>
             </div>
           </div>
