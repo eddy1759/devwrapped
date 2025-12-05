@@ -31,7 +31,7 @@ async function generateAISummary(stats: DevStats, timeoutMs: number = 4000): Pro
 
   try {
     const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash",
+        model: "gemini-2.5-flash",
         // @ts-ignore - The SDK types might lag behind, but this option exists
         requestOptions: { signal: controller.signal } 
     });
