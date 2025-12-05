@@ -10,7 +10,7 @@ interface TopLanguageSlideProps {
 }
 
 export function TopLanguageSlide({ stats }: TopLanguageSlideProps) {
-  const languages = stats?.topLanguages || []
+  const languages = (stats?.topLanguages || []).filter(l => l.percentage > 0)
   const topLanguage = languages[0]?.name || "Code"
   const topPercentage = languages[0]?.percentage || 0
 
