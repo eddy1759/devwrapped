@@ -17,20 +17,33 @@ const FRAMEWORK_MAPPING: Record<string, { emoji: string; name: string; keywords:
   vue: { emoji: "💚", name: "Vue.js", keywords: ["vue", "vuejs", "nuxt"] },
   angular: { emoji: "🅰️", name: "Angular", keywords: ["angular"] },
   svelte: { emoji: "🔥", name: "Svelte", keywords: ["svelte", "sveltekit"] },
+  tailwind: { emoji: "🎨", name: "Tailwind", keywords: ["tailwind", "tailwindcss"] },
+
+  dotnet: { emoji: "🔷", name: ".NET Architect", keywords: ["csharp", "c#", ".net", "dotnet", "asp.net"] },
   express: { emoji: "🚂", name: "Express.js", keywords: ["express", "expressjs"] },
   nestjs: { emoji: "🐱", name: "NestJS", keywords: ["nestjs", "nest"] },
   django: { emoji: "🐍", name: "Django", keywords: ["django", "drf"] },
   flask: { emoji: "🧪", name: "Flask", keywords: ["flask"] },
   fastapi: { emoji: "⚡", name: "FastAPI", keywords: ["fastapi"] },
-  spring: { emoji: "🍃", name: "Spring Boot", keywords: ["spring", "springboot"] },
-  laravel: { emoji: "🐘", name: "Laravel", keywords: ["laravel"] },
-  jupyter: { emoji: "🪐", name: "Data Science", keywords: ["jupyter", "notebook", "pandas", "numpy", "scikit"] },
-  python: { emoji: "🐍", name: "Python Scripting", keywords: ["python", "script"] },
-  flutter: { emoji: "💙", name: "Flutter", keywords: ["flutter", "dart"] },
-  android: { emoji: "🤖", name: "Android", keywords: ["android", "kotlin"] },
-  ios: { emoji: "🍎", name: "iOS", keywords: ["ios", "swift"] },
-  tailwind: { emoji: "🎨", name: "Tailwind", keywords: ["tailwind", "tailwindcss"] },
-  ai_engineer: { emoji: "🤖", name: "AI Engineer", keywords: ["langchain", "openai", "huggingface", "transformers", "pytorch", "tensorflow", "llm", "rag", "pinecone", "chroma"] },
+  spring: { emoji: "🍃", name: "Spring Boot", keywords: ["spring", "springboot", "java", "maven", "gradle"] },
+  laravel: { emoji: "🐘", name: "Laravel Artisan", keywords: ["laravel", "php", "composer"] },
+  ruby: { emoji: "💎", name: "Rubyist", keywords: ["ruby", "rails", "gem"] },
+  cpp: { emoji: "⚙️", name: "Systems Engineer", keywords: ["cpp", "c++", "c", "arduino", "unreal"] },
+  rust: { emoji: "🦀", name: "Rustacean", keywords: ["rust", "cargo"] },
+  go: { emoji: "🐹", name: "Gopher", keywords: ["go", "golang"] },
+  lua: { emoji: "🌙", name: "Scripter", keywords: ["lua", "love2d", "roblox", "neovim"] },
+
+  
+  ios: { emoji: "🍎", name: "iOS Engineer", keywords: ["swift", "ios", "xcode", "swiftui"] },
+  android: { emoji: "🤖", name: "Android Engineer", keywords: ["kotlin", "android", "jetpack"] },
+  flutter: { emoji: "💙", name: "Flutter Dev", keywords: ["flutter", "dart"] },
+  react_native: { emoji: "📱", name: "React Native", keywords: ["react-native", "expo"] },
+
+  data_eng: { emoji: "📊", name: "Data Engineer", keywords: ["sql", "mysql", "postgres", "postgresql", "dbt", "spark", "hadoop", "snowflake", "bigquery"] },
+  ai_engineer: { emoji: "🤖", name: "AI Engineer", keywords: ["langchain", "openai", "huggingface", "llm", "rag", "pytorch", "tensorflow", "keras"] },
+  data_scientist: { emoji: "🪐", name: "Data Scientist", keywords: ["jupyter", "pandas", "numpy", "scikit", "matplotlib"] },
+
+  devops: { emoji: "🐳", name: "DevOps Engineer", keywords: ["docker", "kubernetes", "k8s", "terraform", "ansible", "bash", "shell", "aws", "azure", "ci/cd", "github-actions"] },
 };
 
 const LANGUAGE_COLORS: Record<string, string> = {
@@ -38,9 +51,18 @@ const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "bg-blue-600",
   JavaScript: "bg-yellow-400",
   Python: "bg-green-500",
-  Java: "bg-orange-500",
+  Java: "bg-orange-600",
+  "C#": "bg-purple-600",
+  "C++": "bg-blue-800",
+  C: "bg-gray-500",
   Go: "bg-cyan-400",
-  Rust: "bg-orange-600",
+  Rust: "bg-orange-700",
+  Swift: "bg-orange-500",
+  Kotlin: "bg-purple-500",
+  PHP: "bg-indigo-400",
+  Lua: "bg-blue-400",
+  Shell: "bg-green-400",
+  SQL: "bg-indigo-600",
   HTML: "bg-red-400",
   CSS: "bg-blue-300",
   default: "bg-primary",
@@ -88,16 +110,8 @@ export async function GET(request: Request) {
 
     const fetchJson = async (url: string, options?: RequestInit) => {
         const res = await fetch(url, options);
-        
-        if (res.status === 401) {
-            console.error(`🚨 Token Expired for: ${url}`);
-            throw new Error("TOKEN_EXPIRED");
-        }
-        
-        if (!res.ok) {
-            console.error(`API Fail: ${url} - ${res.status} ${res.statusText}`);
-            return {}; 
-        }
+        if (res.status === 401) throw new Error("TOKEN_EXPIRED");
+        if (!res.ok) { console.error(`API Error: ${url} ${res.status}`); return {}; }
         return res.json();
     };
 
@@ -128,7 +142,7 @@ export async function GET(request: Request) {
     const safeRepos = Array.isArray(recentRepos) ? recentRepos : [];
     const activeRepos = safeRepos
       .filter((r: any) => r.pushed_at && new Date(r.pushed_at).getFullYear() === CURRENT_YEAR)
-      .slice(0, 15); // Limit to top 15 active repos
+      .slice(0, 25); // Limit to top 15 active repos
 
     const languagePromises = activeRepos.map((repo: any) =>
       fetch(repo.languages_url, { headers }).then((res) => res.ok ? res.json() : {}).catch(() => ({}))
@@ -162,7 +176,9 @@ export async function GET(request: Request) {
         name,
         percentage: Math.round((bytes / totalBytes) * 100),
         color: LANGUAGE_COLORS[name] || LANGUAGE_COLORS.default,
-      }));
+      }))
+      .filter(l => l.percentage >= 1)
+      .slice(0, 5);
 
     
     const frameworkCounts: Record<string, number> = {};
@@ -182,6 +198,10 @@ export async function GET(request: Request) {
     const topFrameworkKey = Object.entries(frameworkCounts).sort(([, a], [, b]) => b - a)[0]?.[0];
     let detectedFramework = topFrameworkKey ? FRAMEWORK_MAPPING[topFrameworkKey] : null;
 
+    const hasFrontend = topLanguages.some(l => ["TypeScript", "JavaScript", "HTML", "CSS"].includes(l.name)) || ["react", "vue", "nextjs", "angular", "svelte"].includes(topFrameworkKey || "");
+    const hasBackend = topLanguages.some(l => ["Java", "Go", "PHP", "Ruby", "C#", "Python"].includes(l.name)) || ["spring", "laravel", "dotnet", "django", "express", "nestjs", "fastapi", "ruby", "cpp"].includes(topFrameworkKey || "");
+    const hasSQL = topLanguages.some(l => l.name === "SQL" || l.name === "TSQL" || l.name === "PLpgSQL");
+    const hasPython = topLanguages.some(l => l.name === "Python");
     const hasJupyter = isJupyterSignificant; 
     
     const hasAppCode = topLanguages.some(l => (l.name === "TypeScript" || l.name === "JavaScript") && l.percentage > 10);
@@ -192,12 +212,32 @@ export async function GET(request: Request) {
       detectedFramework = { name: "AI Engineer", emoji: "🧠", keywords: [] };
     }
 
+    if (hasFrontend && (hasBackend || hasSQL) && !detectedFramework?.name.includes("Mobile")) {
+        detectedFramework = { name: "Full Stack Dev", emoji: "🏗️", keywords: [] };
+    }
+
+    // 2. Data Analyst (Python + SQL, but not AI Engineer)
+    if (hasPython && hasSQL && detectedFramework?.name !== "AI Engineer" && detectedFramework?.name !== "Data Scientist") {
+         detectedFramework = { name: "Data Analyst", emoji: "📉", keywords: [] };
+    }
+
+    // 3. Backend Specialist (Backend + SQL, no frontend)
+    if (hasBackend && hasSQL && !hasFrontend) {
+        detectedFramework = { name: "Backend Architect", emoji: "🧱", keywords: [] };
+    }
+
     if (!detectedFramework && topLanguages.length > 0) {
       const topLang = topLanguages[0].name;
       detectedFramework = { name: topLang, emoji: "💻", keywords: [] };
       if (topLang.includes("Jupyter")) detectedFramework.emoji = "🪐";
       if (topLang.includes("Python")) detectedFramework.emoji = "🐍";
-      if (topLang.includes("React")) detectedFramework.emoji = "⚛️";
+      if (topLang === "C++") detectedFramework = { name: "Systems Engineer", emoji: "⚙️", keywords: [] };
+        if (topLang === "C#") detectedFramework = { name: ".NET Dev", emoji: "🔷", keywords: [] };
+        if (topLang === "PHP") detectedFramework = { name: "Web Artisan", emoji: "🐘", keywords: [] };
+        if (topLang === "Shell") detectedFramework = { name: "Terminal Wizard", emoji: "⌨️", keywords: [] };
+        if (topLang === "Swift") detectedFramework = { name: "iOS Dev", emoji: "🍎", keywords: [] };
+        if (topLang === "Kotlin") detectedFramework = { name: "Android Dev", emoji: "🤖", keywords: [] };
+        if (topLang === "Lua") detectedFramework = { name: "Game Scripter", emoji: "🌙", keywords: [] };
     }
     if (!detectedFramework) detectedFramework = { name: "Code Explorer", emoji: "🔍", keywords: [] };
 
@@ -262,8 +302,8 @@ export async function GET(request: Request) {
     }
     longestStreak = Math.max(longestStreak, currentStreak);
 
-    const totalLinesAdded = totalCommits * 34;
-    const totalLinesDeleted = Math.round(totalLinesAdded * 0.4);
+    const totalLinesAdded = totalCommits * 35;
+    const totalLinesDeleted = Math.round((totalCommits * 35) * 0.3);
     const maxHourCommits = Math.max(...Object.values(hourlyCommits), 0);
     const peakHourStr = Object.entries(hourlyCommits).find(([, v]) => v === maxHourCommits)?.[0];
     const peakHourNum = peakHourStr ? parseInt(peakHourStr) : 14;
