@@ -29,20 +29,23 @@ export function CommitMessagesSlide({
       chapter="08 · Discipline"
     >
       <div className="space-y-4">
-        {/* Grade & Score Header (High-Contrast Warm Cream Ink) */}
-        <div className="rounded-2xl bg-black/[0.045] border border-black/12 p-4 flex items-center justify-between gap-4">
+        {/* Gallery Light Grade & Score Header */}
+        <div className="rounded-2xl bg-white/65 border border-black/10 p-4 flex items-center justify-between gap-4 backdrop-blur-md shadow-sm">
           <div className="flex items-center gap-3.5">
             <div
-              className="h-14 w-14 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: "#111114", color: "#1ED760" }}
+              className="h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-md"
+              style={{
+                background: "linear-gradient(135deg, #09090B 0%, #1F2937 100%)",
+                color: "#34D399",
+              }}
             >
-              <span className="text-3xl font-serif italic">{discipline.grade}</span>
+              <span className="font-display text-3xl font-black">{discipline.grade}</span>
             </div>
             <div>
               <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 font-semibold">
                 Clarity Grade
               </p>
-              <p className="text-2xl font-extrabold text-[#111114] tabular-nums">
+              <p className="font-display text-2xl font-black text-[#09090B] tabular-nums">
                 {discipline.score}{" "}
                 <span className="text-xs font-mono font-medium text-zinc-600">/ 100</span>
               </p>
@@ -61,8 +64,11 @@ export function CommitMessagesSlide({
 
         {/* Notable Commit Quote */}
         {discipline.notableCommit && (
-          <div className="rounded-2xl bg-[#111114] text-white p-4 relative shadow-lg">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[#1ED760] mb-1.5 font-semibold">
+          <div
+            className="rounded-2xl text-white p-4 relative shadow-lg"
+            style={{ background: "linear-gradient(145deg, #09090B 0%, #181822 100%)" }}
+          >
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[#34D399] mb-1.5 font-semibold">
               <Quote className="h-3 w-3" />
               <span>Signature Commit</span>
             </div>
@@ -81,7 +87,7 @@ export function CommitMessagesSlide({
             topMessages.slice(0, 4).map((item, idx) => (
               <div
                 key={`${item.message}-${idx}`}
-                className="rounded-xl bg-black/[0.045] border border-black/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                className="rounded-xl bg-white/60 border border-black/10 px-3.5 py-2.5 flex items-center justify-between gap-3 backdrop-blur-sm"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {item.isVague ? (
@@ -89,7 +95,7 @@ export function CommitMessagesSlide({
                   ) : (
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
                   )}
-                  <code className="text-xs font-mono text-[#111114] truncate font-medium">
+                  <code className="text-xs font-mono text-[#09090B] truncate font-semibold">
                     {item.message}
                   </code>
                 </div>
@@ -99,7 +105,7 @@ export function CommitMessagesSlide({
               </div>
             ))
           ) : (
-            <div className="rounded-xl bg-black/[0.045] border border-black/10 p-4 text-center text-xs text-zinc-700">
+            <div className="rounded-xl bg-white/60 border border-black/10 p-4 text-center text-xs text-zinc-700">
               Not enough public commit history in {stats.year} to rank repeated messages.
             </div>
           )}

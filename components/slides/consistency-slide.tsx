@@ -15,13 +15,13 @@ interface ConsistencySlideProps {
 }
 
 const WEEKDAY_COLORS = [
-  "#1ED760", // Mon
-  "#38BDF8", // Tue
-  "#A855F7", // Wed
-  "#FF6B4A", // Thu
-  "#FBBF24", // Fri
-  "#F43F8E", // Sat
-  "#22D3EE", // Sun
+  "#FBBF24",
+  "#FB923C",
+  "#F43F5E",
+  "#EC4899",
+  "#A855F7",
+  "#6366F1",
+  "#38BDF8",
 ]
 
 function formatShortDate(iso: string): string {
@@ -49,41 +49,41 @@ export function ConsistencySlide({
       chapter="03 · Consistency"
     >
       <div className="space-y-4">
-        {/* Hero Longest Streak + Current Streak */}
+        {/* Monumental Streak Hero + Current Streak */}
         <div className="grid grid-cols-5 gap-2.5">
-          <div className="col-span-3 rounded-2xl bg-white/[0.1] border border-white/15 p-4 space-y-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider font-bold" style={{ color: theme.accent }}>
+          <div className="col-span-3 liquid-tile rounded-2xl p-4 space-y-1">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider font-bold text-orange-300">
               <Flame className="h-3.5 w-3.5" />
               <span>Longest Streak</span>
             </div>
-            <p className="text-4xl sm:text-5xl font-extrabold text-white tabular-nums leading-none pt-1">
+            <p className="font-display text-5xl sm:text-6xl font-black text-white tabular-nums leading-none pt-1">
               <AnimatedNumber value={stats.longestStreak} />{" "}
-              <span className="text-sm font-semibold text-white/70">days</span>
+              <span className="text-sm font-sans font-semibold text-white/75">days</span>
             </p>
-            <p className="text-[11px] font-mono text-white/70 pt-1">
+            <p className="text-[11px] font-mono text-white/75 pt-1">
               {stats.longestStreakRange
                 ? `${formatShortDate(stats.longestStreakRange.start)} – ${formatShortDate(stats.longestStreakRange.end)}`
                 : "No streak recorded"}
             </p>
           </div>
 
-          <div className="col-span-2 rounded-2xl bg-white/[0.07] border border-white/15 p-4 space-y-1 flex flex-col justify-between">
-            <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300 font-bold">
+          <div className="col-span-2 liquid-tile rounded-2xl p-4 space-y-1 flex flex-col justify-between">
+            <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-rose-300 font-bold">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Current</span>
             </div>
-            <p className="text-3xl font-extrabold text-white tabular-nums leading-none">
+            <p className="font-display text-4xl font-black text-white tabular-nums leading-none">
               <AnimatedNumber value={stats.currentStreak} />
-              <span className="text-xs font-normal text-white/70 ml-1">d</span>
+              <span className="text-xs font-sans font-normal text-white/70 ml-1">d</span>
             </p>
-            <p className="text-[10px] font-mono text-white/65">
+            <p className="text-[10px] font-mono text-white/70">
               {stats.weekendPercentage}% weekend
             </p>
           </div>
         </div>
 
         {/* Full 52-Week Interactive Heatmap */}
-        <div className="rounded-2xl bg-black/25 border border-white/15 p-3.5">
+        <div className="liquid-tile rounded-2xl p-3.5">
           <ContributionHeatmap
             days={stats.contributionCalendar}
             year={stats.year}
@@ -93,15 +93,15 @@ export function ConsistencySlide({
         </div>
 
         {/* Weekday Velocity Stacked Ribbon */}
-        <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-3.5 space-y-2.5">
+        <div className="liquid-tile rounded-2xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between text-[11px] font-mono">
             <span className="uppercase tracking-wider text-white/70">Weekday Velocity</span>
             <span className="text-white font-semibold">
-              Peak: <span style={{ color: theme.accent }}>{stats.mostActiveDay}</span>
+              Peak: <span className="text-orange-300">{stats.mostActiveDay}</span>
             </span>
           </div>
 
-          <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-black/30">
+          <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-black/35">
             {weekdays.map((w, idx) => (
               <div
                 key={w.shortDay}
@@ -123,9 +123,9 @@ export function ConsistencySlide({
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: WEEKDAY_COLORS[idx % WEEKDAY_COLORS.length] }}
                   />
-                  <span className="text-[10px] font-mono text-white/70">{w.shortDay}</span>
+                  <span className="text-[10px] font-mono text-white/75">{w.shortDay}</span>
                 </div>
-                <p className="text-[10px] font-mono text-white font-semibold tabular-nums">
+                <p className="text-[10px] font-mono text-white font-bold tabular-nums">
                   {w.percentage}%
                 </p>
               </div>

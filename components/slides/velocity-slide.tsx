@@ -41,40 +41,40 @@ export function VelocitySlide({
       chapter="02 · Velocity"
     >
       <div className="space-y-6">
-        {/* Giant Spotify-Scale Stat */}
+        {/* Monumental Display Stat */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-mono uppercase tracking-widest text-white/70">
+            <p className="text-xs font-mono uppercase tracking-widest text-white/75">
               Contributions in {stats.year}
             </p>
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold"
-              style={{ backgroundColor: theme.accent, color: theme.accentText }}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-mono font-bold shadow"
+              style={{
+                background: "linear-gradient(90deg, #4ADE80 0%, #22D3EE 100%)",
+                color: "#04180B",
+              }}
             >
               <Zap className="h-3 w-3" />
               {stats.archetype.percentileLabel}
             </span>
           </div>
 
-          <h2 className="text-6xl sm:text-7xl font-extrabold tracking-tighter text-white leading-none">
+          <h2 className="font-display text-7xl sm:text-8xl font-black tracking-tighter text-white leading-[0.95]">
             <AnimatedNumber value={stats.totalContributions} />
           </h2>
 
-          <p className="text-sm text-white/75">
-            Shipped at <span className="font-bold text-white">{stats.dailyAverage}</span> contributions
-            per active day — peaking in{" "}
-            <span className="font-bold" style={{ color: theme.accent }}>
-              {stats.bestMonth.name}
-            </span>
-            .
+          <p className="text-sm text-white/80 pt-1">
+            Averaging <span className="font-bold text-white">{stats.dailyAverage}</span> per active
+            day — peaking in{" "}
+            <span className="font-bold text-emerald-300">{stats.bestMonth.name}</span>.
           </p>
         </div>
 
-        {/* 12-Month Pillar Chart */}
-        <div className="rounded-2xl bg-black/25 border border-white/15 p-4 space-y-3 backdrop-blur-sm">
+        {/* Liquid Glass 12-Month Pillar Chart */}
+        <div className="liquid-tile rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between text-[11px] font-mono">
-            <span className="uppercase tracking-wider text-white/65">Monthly Pulse</span>
-            <span className="font-semibold tabular-nums" style={{ color: theme.accent }}>
+            <span className="uppercase tracking-wider text-white/70">Monthly Pulse</span>
+            <span className="font-bold tabular-nums text-emerald-300">
               {activeMonth
                 ? `${activeMonth.month}: ${activeMonth.contributions.toLocaleString()}`
                 : `${stats.bestMonth.name}: ${stats.bestMonth.contributions.toLocaleString()}`}
@@ -98,20 +98,22 @@ export function VelocitySlide({
                 >
                   <div className="w-full flex-1 flex items-end">
                     <div
-                      className={`w-full rounded-t-md transition-all duration-500 ${
+                      className={`w-full rounded-t-lg transition-all duration-500 ${
                         isBest
-                          ? "shadow-[0_0_16px_rgba(30,215,96,0.45)]"
-                          : "bg-white/25 group-hover:bg-lime-300"
+                          ? "shadow-[0_0_20px_rgba(74,222,128,0.45)]"
+                          : "bg-white/25 group-hover:bg-cyan-300"
                       }`}
                       style={{
                         height: `${pct}%`,
-                        backgroundColor: isBest ? theme.accent : undefined,
+                        background: isBest
+                          ? "linear-gradient(180deg, #4ADE80 0%, #14B8A6 100%)"
+                          : undefined,
                       }}
                     />
                   </div>
                   <span
                     className={`text-[10px] font-mono uppercase ${
-                      isBest ? "font-bold text-white" : "text-white/60"
+                      isBest ? "font-bold text-emerald-300" : "text-white/65"
                     }`}
                   >
                     {m.shortMonth.slice(0, 1)}
@@ -122,39 +124,39 @@ export function VelocitySlide({
           </div>
         </div>
 
-        {/* 3 Translucent Telemetry Cards */}
+        {/* 3 Liquid Glass Telemetry Cards */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-3.5 space-y-1">
+          <div className="liquid-tile rounded-2xl p-3.5 space-y-1">
             <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-white/70">
-              <CalendarCheck2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
+              <CalendarCheck2 className="h-3.5 w-3.5 text-emerald-300" />
               <span>Active Rate</span>
             </div>
-            <p className="text-lg sm:text-xl font-extrabold text-white tabular-nums">
+            <p className="font-display text-xl sm:text-2xl font-black text-white tabular-nums">
               {stats.activeRate}%
             </p>
-            <p className="text-[11px] text-white/65 tabular-nums">{stats.activeDays} days</p>
+            <p className="text-[11px] text-white/70 tabular-nums">{stats.activeDays} days</p>
           </div>
 
-          <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-3.5 space-y-1">
+          <div className="liquid-tile rounded-2xl p-3.5 space-y-1">
             <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-white/70">
-              <Activity className="h-3.5 w-3.5 text-lime-300" />
+              <Activity className="h-3.5 w-3.5 text-cyan-300" />
               <span>Daily Pace</span>
             </div>
-            <p className="text-lg sm:text-xl font-extrabold text-white tabular-nums">
+            <p className="font-display text-xl sm:text-2xl font-black text-white tabular-nums">
               {stats.dailyAverage}
             </p>
-            <p className="text-[11px] text-white/65">per active day</p>
+            <p className="text-[11px] text-white/70">per active day</p>
           </div>
 
-          <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-3.5 space-y-1">
+          <div className="liquid-tile rounded-2xl p-3.5 space-y-1">
             <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-white/70">
-              <Flame className="h-3.5 w-3.5" style={{ color: theme.accent }} />
+              <Flame className="h-3.5 w-3.5 text-lime-300" />
               <span>Peak Day</span>
             </div>
-            <p className="text-lg sm:text-xl font-extrabold text-white tabular-nums">
+            <p className="font-display text-xl sm:text-2xl font-black text-white tabular-nums">
               {stats.bestDay ? stats.bestDay.count : 0}
             </p>
-            <p className="text-[11px] text-white/65 truncate">
+            <p className="text-[11px] text-white/70 truncate">
               {stats.bestDay ? formatShortDate(stats.bestDay.date) : "—"}
             </p>
           </div>

@@ -32,22 +32,22 @@ export function PeakHoursSlide({
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-white/70">
+          <p className="text-xs font-mono uppercase tracking-widest text-white/75">
             Your Coding Chronotype
           </p>
-          <h2 className="text-4xl sm:text-5xl font-serif italic" style={{ color: theme.accent }}>
+          <h2 className="text-4xl sm:text-5xl font-serif italic text-teal-200 leading-tight">
             {stats.chronotype.label}
           </h2>
           <p className="text-sm text-white/80 leading-relaxed">{stats.chronotype.description}</p>
         </div>
 
         {/* 8-block Circadian Chart */}
-        <div className="rounded-2xl bg-black/25 border border-white/15 p-4 space-y-3 backdrop-blur-sm">
+        <div className="liquid-tile rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between text-[11px] font-mono">
-            <span className="uppercase tracking-wider text-white/65">
+            <span className="uppercase tracking-wider text-white/70">
               Hourly Pulse (Local Time)
             </span>
-            <span className="font-semibold tabular-nums" style={{ color: theme.accent }}>
+            <span className="font-bold tabular-nums text-teal-300">
               {activeBlock
                 ? `${activeBlock.hour}: ${activeBlock.commits} commits`
                 : `Peak: ${stats.peakWindowLabel}`}
@@ -73,18 +73,20 @@ export function PeakHoursSlide({
                     <div
                       className={`w-full rounded-t-lg transition-all duration-500 ${
                         isPeak
-                          ? "shadow-[0_0_16px_rgba(34,211,238,0.45)]"
+                          ? "shadow-[0_0_18px_rgba(45,212,191,0.45)]"
                           : "bg-white/25 group-hover:bg-purple-400"
                       }`}
                       style={{
                         height: `${pct}%`,
-                        backgroundColor: isPeak ? theme.accent : undefined,
+                        background: isPeak
+                          ? "linear-gradient(180deg, #2DD4BF 0%, #3B82F6 100%)"
+                          : undefined,
                       }}
                     />
                   </div>
                   <span
                     className={`text-[10px] font-mono ${
-                      isPeak ? "font-bold text-white" : "text-white/65"
+                      isPeak ? "font-bold text-teal-300" : "text-white/70"
                     }`}
                   >
                     {item.hour}
@@ -97,24 +99,24 @@ export function PeakHoursSlide({
 
         {/* Window & Most Active Day */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-4 flex items-center justify-between gap-3">
+          <div className="liquid-tile rounded-2xl p-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
                 Peak Window
               </p>
-              <p className="text-base sm:text-lg font-extrabold text-white mt-0.5 tabular-nums">
+              <p className="font-display text-base sm:text-lg font-extrabold text-white mt-0.5 tabular-nums">
                 {stats.peakWindowLabel}
               </p>
             </div>
-            <Clock className="h-5 w-5 shrink-0" style={{ color: theme.accent }} />
+            <Clock className="h-5 w-5 text-teal-300 shrink-0" />
           </div>
 
-          <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-4 flex items-center justify-between gap-3">
+          <div className="liquid-tile rounded-2xl p-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
                 Strongest Day
               </p>
-              <p className="text-base sm:text-lg font-extrabold text-white mt-0.5">
+              <p className="font-display text-base sm:text-lg font-extrabold text-white mt-0.5">
                 {stats.mostActiveDay}
               </p>
             </div>
