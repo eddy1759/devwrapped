@@ -1,8 +1,15 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google"
+import { Instrument_Serif, JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-display",
+  display: "swap",
+})
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -29,7 +36,7 @@ const currentYear = new Date().getFullYear()
 export const metadata: Metadata = {
   title: `DevWrapped ${currentYear} — Your Year in Code`,
   description:
-    "An editorial year-in-review for developers. Explore your contribution velocity, language mastery, commit craft, and exportable studio posters.",
+    "Your personalized developer year-in-review. Explore your contribution velocity, language mastery, commit craft, and collectible studio cards.",
   openGraph: {
     title: `DevWrapped ${currentYear}`,
     description: "An editorial year-in-review of your GitHub engineering craft.",
@@ -50,7 +57,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#07090E",
+  themeColor: "#06070B",
 }
 
 export default function RootLayout({
@@ -61,7 +68,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground selection:bg-primary/25 selection:text-primary`}
+        className={`${outfit.variable} ${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground selection:bg-primary/25 selection:text-white`}
         suppressHydrationWarning
       >
         {children}

@@ -4,6 +4,12 @@ import { useMemo, useState } from "react"
 import type { ContributionDay } from "@/lib/types"
 
 export type PosterTheme =
+  | "iridescent"
+  | "solaris"
+  | "hyperion"
+  | "botanical"
+  | "noir"
+  | "gallery"
   | "pulse"
   | "sunset"
   | "berry"
@@ -22,41 +28,50 @@ interface ContributionHeatmapProps {
 }
 
 const PALETTES: Record<string, [string, string, string, string, string]> = {
-  pulse: [
-    "rgba(255, 255, 255, 0.07)",
-    "rgba(30, 215, 96, 0.25)",
-    "rgba(30, 215, 96, 0.5)",
-    "rgba(30, 215, 96, 0.78)",
-    "#1ED760",
+  iridescent: [
+    "rgba(255, 255, 255, 0.08)",
+    "rgba(16, 185, 129, 0.30)",
+    "rgba(6, 182, 212, 0.56)",
+    "rgba(56, 189, 248, 0.82)",
+    "#34D399",
   ],
-  sunset: [
-    "rgba(255, 255, 255, 0.07)",
-    "rgba(255, 107, 74, 0.28)",
-    "rgba(255, 107, 74, 0.52)",
-    "rgba(251, 191, 36, 0.8)",
+  solaris: [
+    "rgba(255, 255, 255, 0.08)",
+    "rgba(225, 29, 72, 0.34)",
+    "rgba(249, 115, 22, 0.58)",
+    "rgba(251, 146, 60, 0.84)",
     "#FBBF24",
   ],
-  coral: [
+  hyperion: [
     "rgba(255, 255, 255, 0.08)",
-    "rgba(255, 107, 74, 0.28)",
-    "rgba(255, 107, 74, 0.54)",
-    "rgba(255, 107, 74, 0.8)",
-    "#FF6B4A",
+    "rgba(59, 130, 246, 0.34)",
+    "rgba(139, 92, 246, 0.58)",
+    "rgba(217, 70, 239, 0.82)",
+    "#F472B6",
   ],
-  berry: [
+  botanical: [
+    "rgba(255, 255, 255, 0.08)",
+    "rgba(20, 184, 166, 0.32)",
+    "rgba(34, 197, 94, 0.56)",
+    "rgba(74, 222, 128, 0.82)",
+    "#86EFAC",
+  ],
+  noir: [
     "rgba(255, 255, 255, 0.07)",
-    "rgba(244, 63, 142, 0.26)",
-    "rgba(244, 63, 142, 0.52)",
-    "rgba(249, 168, 212, 0.82)",
-    "#F43F8E",
+    "rgba(190, 24, 93, 0.34)",
+    "rgba(249, 115, 22, 0.60)",
+    "rgba(251, 191, 36, 0.84)",
+    "#FDE68A",
   ],
-  cream: ["#E2DCCB", "#A7E3B9", "#4ADE80", "#16A34A", "#14532D"],
+  gallery: ["#E4DFD4", "#A7F3D0", "#34D399", "#059669", "#09090B"],
 }
 
 function resolvePalette(theme: PosterTheme): [string, string, string, string, string] {
-  if (theme === "obsidian" || theme === "emerald") return PALETTES.pulse
-  if (theme === "alabaster") return PALETTES.cream
-  return PALETTES[theme] || PALETTES.pulse
+  if (theme in PALETTES) return PALETTES[theme]
+  if (theme === "sunset" || theme === "coral") return PALETTES.solaris
+  if (theme === "berry") return PALETTES.hyperion
+  if (theme === "cream" || theme === "alabaster") return PALETTES.gallery
+  return PALETTES.iridescent
 }
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -76,7 +91,7 @@ export function ContributionHeatmap({
   days,
   year,
   variant = "full",
-  theme = "pulse",
+  theme = "iridescent",
   isLight = false,
 }: ContributionHeatmapProps) {
   const [hovered, setHovered] = useState<ContributionDay | null>(null)
@@ -147,7 +162,7 @@ export function ContributionHeatmap({
     )
   }
 
-  const labelTone = isLight ? "text-zinc-600" : "text-white/65"
+  const labelTone = isLight ? "text-zinc-600" : "text-white/70"
 
   return (
     <div className="w-full space-y-2">
@@ -172,7 +187,6 @@ export function ContributionHeatmap({
 
       <div className="overflow-x-auto pb-1">
         <div className="min-w-[400px] space-y-1">
-          {/* Month markers */}
           <div
             className={`grid text-[10px] font-mono ${labelTone}`}
             style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
@@ -187,7 +201,6 @@ export function ContributionHeatmap({
             })}
           </div>
 
-          {/* 53-week grid */}
           <div
             className="grid gap-[2.5px]"
             style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
@@ -209,7 +222,7 @@ export function ContributionHeatmap({
                     }
                     className={`aspect-square w-full rounded-[2px] transition-transform duration-150 ${
                       day
-                        ? "cursor-pointer hover:scale-125 focus:outline-none focus:ring-1 focus:ring-primary"
+                        ? "cursor-pointer hover:scale-125 focus:outline-none focus:ring-1 focus:ring-white"
                         : "cursor-default"
                     }`}
                     style={{

@@ -433,7 +433,7 @@ export default function DevWrappedPage() {
       ? {
           primaryGlow: activeTheme.primaryGlow,
           secondaryGlow: activeTheme.secondaryGlow,
-          tertiaryGlow: activeTheme.accent,
+          tertiaryGlow: activeTheme.tertiaryGlow,
         }
       : {}
 

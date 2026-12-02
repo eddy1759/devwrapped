@@ -3,32 +3,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* DevWrapped — Spotify Wrapped Chromatic Design System */
+/* DevWrapped — Luminous Aurora Liquid Glass System */
 :root,
 .dark {
-  --background: #08090e;
+  --background: #06070b;
   --foreground: #ffffff;
-  --card: #11131c;
+  --card: #0e101a;
   --card-foreground: #ffffff;
-  --popover: #141724;
+  --popover: #111422;
   --popover-foreground: #ffffff;
-  --primary: #1ed760;
+  --primary: #22c55e;
   --primary-foreground: #05140a;
-  --secondary: #181b28;
+  --secondary: #151828;
   --secondary-foreground: #ffffff;
-  --muted: #181b28;
-  --muted-foreground: #a6b0c3;
-  --accent: #8b5cf6;
+  --muted: #151828;
+  --muted-foreground: #a5b0c7;
+  --accent: #7c3aed;
   --accent-foreground: #ffffff;
   --destructive: #fb7185;
-  --destructive-foreground: #08090e;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #1ed760;
-  --radius: 1rem;
+  --destructive-foreground: #06070b;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #22c55e;
+  --radius: 1.25rem;
 }
 
 @theme inline {
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
@@ -67,37 +68,50 @@
   }
 }
 
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.085);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 24px 60px -16px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px);
+}
+
+.liquid-tile {
+  background: rgba(6, 8, 16, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+
 .atelier-card,
 .wrapped-glass {
-  background: linear-gradient(160deg, rgba(20, 24, 36, 0.88) 0%, rgba(11, 13, 21, 0.94) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(155deg, rgba(22, 26, 42, 0.84) 0%, rgba(10, 12, 20, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 28px 80px -20px rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(22px);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 28px 80px -18px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(24px);
 }
 
 .atelier-subcard {
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-}
-
-.wrapped-pill {
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
 }
 
 .wrapped-stage-shadow {
   box-shadow:
-    0 32px 90px -20px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 34px 96px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.atelier-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Silk-like anti-banding fractal grain overlay */
+.mesh-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
 }
 
 .tabular-nums {
@@ -121,16 +135,16 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(0, -10px, 0) scale(1.03);
+    transform: translate3d(0, -12px, 0) scale(1.04);
   }
 }
 
 .animate-atelier-in {
-  animation: wrappedReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: wrappedReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-float-slow {
-  animation: floatSlow 9s ease-in-out infinite;
+  animation: floatSlow 10s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,39 +7,39 @@ interface AmbientBackdropProps {
 }
 
 export function AmbientBackdrop({
-  primaryGlow = "#1ED760",
-  secondaryGlow = "#8B5CF6",
-  tertiaryGlow = "#FF6B4A",
+  primaryGlow = "#10B981",
+  secondaryGlow = "#7C3AED",
+  tertiaryGlow = "#06B6D4",
 }: AmbientBackdropProps) {
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-      {/* Architectural dot matrix */}
-      <div className="atelier-grid absolute inset-0 opacity-40" />
-
-      {/* Top-right vibrant Spotify aura */}
+      {/* Top-right primary liquid aurora orb */}
       <div
-        className="absolute -top-44 right-[-12%] h-[580px] w-[580px] rounded-full opacity-25 blur-[135px] transition-colors duration-700 animate-float-slow"
-        style={{ background: `radial-gradient(circle, ${primaryGlow} 0%, transparent 70%)` }}
+        className="absolute -top-44 right-[-10%] h-[620px] w-[620px] rounded-full opacity-30 blur-[140px] transition-colors duration-700 animate-float-slow"
+        style={{ background: `radial-gradient(circle, ${primaryGlow} 0%, transparent 68%)` }}
       />
 
-      {/* Bottom-left luminous secondary aura */}
+      {/* Bottom-left secondary aurora orb */}
       <div
-        className="absolute -bottom-52 left-[-12%] h-[600px] w-[600px] rounded-full opacity-20 blur-[145px] transition-colors duration-700"
-        style={{ background: `radial-gradient(circle, ${secondaryGlow} 0%, transparent 70%)` }}
+        className="absolute -bottom-52 left-[-10%] h-[640px] w-[640px] rounded-full opacity-28 blur-[150px] transition-colors duration-700"
+        style={{ background: `radial-gradient(circle, ${secondaryGlow} 0%, transparent 68%)` }}
       />
 
-      {/* Center subtle warm depth */}
+      {/* Mid-canvas harmonic bridge orb */}
       <div
-        className="absolute top-1/3 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-12 blur-[155px] transition-colors duration-700"
+        className="absolute top-1/3 left-1/2 h-[440px] w-[760px] -translate-x-1/2 rounded-full opacity-18 blur-[160px] transition-colors duration-700"
         style={{ background: `radial-gradient(circle, ${tertiaryGlow} 0%, transparent 70%)` }}
       />
 
-      {/* Edge framing */}
+      {/* Fine silk noise texture */}
+      <div className="mesh-grain absolute inset-0" />
+
+      {/* Subtle OLED vignette */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 42%, rgba(8, 9, 14, 0.88) 100%)",
+            "radial-gradient(ellipse at center, transparent 40%, rgba(6, 7, 11, 0.86) 100%)",
         }}
       />
     </div>
