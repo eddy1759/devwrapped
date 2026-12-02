@@ -12,3 +12,4 @@ coverage/
 *.yaml
 *.yml
 .next
+*.tsbuildinfo
