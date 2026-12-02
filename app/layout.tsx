@@ -1,27 +1,40 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-const inter = Inter({ 
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
+  display: "swap",
 })
 
-const jetbrainsMono = JetBrains_Mono({ 
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-jetbrains", 
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
 })
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+})
+
+const currentYear = new Date().getFullYear()
 
 export const metadata: Metadata = {
-  title: "Dev Wrapped 2025 | Your Year in Code",
-  description: "Your personalized developer year-in-review. See your coding stats, top languages, and memorable commits.",
+  title: `DevWrapped ${currentYear} — Your Year in Code`,
+  description:
+    "An editorial year-in-review for developers. Explore your contribution velocity, language mastery, commit craft, and exportable studio posters.",
   openGraph: {
-    title: "Dev Wrapped 2025",
-    description: "What kind of developer were you this year?",
+    title: `DevWrapped ${currentYear}`,
+    description: "An editorial year-in-review of your GitHub engineering craft.",
     type: "website",
-    siteName: "Dev Wrapped 2025",
+    siteName: "DevWrapped",
     images: [
       {
         url: "/og-image.png",
@@ -37,7 +50,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#07090E",
 }
 
 export default function RootLayout({
@@ -46,8 +59,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground`} suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body
+        className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground selection:bg-primary/25 selection:text-primary`}
+        suppressHydrationWarning
+      >
         {children}
         <Analytics />
       </body>

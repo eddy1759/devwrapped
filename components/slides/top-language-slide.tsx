@@ -1,60 +1,122 @@
 "use client"
 
+import type { ReactNode } from "react"
+import { Code2, Sparkles } from "lucide-react"
 import { SlideWrapper } from "@/components/slide-wrapper"
-import { Code2 } from "lucide-react"
-import type { GitHubUser, GitHubStats } from "@/lib/types"
+import { SLIDE_THEMES, type SlideTheme } from "@/lib/slide-themes"
+import type { GitHubStats } from "@/lib/types"
 
 interface TopLanguageSlideProps {
-  user?: GitHubUser
-  stats?: GitHubStats
+  stats: GitHubStats
+  theme?: SlideTheme
+  progressHeader?: ReactNode
 }
 
-export function TopLanguageSlide({ stats }: TopLanguageSlideProps) {
-  const languages = (stats?.topLanguages || []).filter(l => l.percentage > 0)
-  const topLanguage = languages[0]?.name || "Code"
-  const topPercentage = languages[0]?.percentage || 0
+export function TopLanguageSlide({
+  stats,
+  theme = SLIDE_THEMES[3],
+  progressHeader,
+}: TopLanguageSlideProps) {
+  const languages = stats.topLanguages || []
+  const primaryLang = languages[0]
 
   return (
-    <SlideWrapper className="text-center">
-      <div className="h-full flex flex-col items-center justify-center space-y-8 w-full max-w-md">
-        
-        <div className="flex items-center gap-2 text-primary/80 bg-primary/10 px-4 py-1.5 rounded-full">
-          <Code2 className="h-4 w-4" />
-          <span className="text-xs font-mono uppercase tracking-widest font-bold">Top Languages</span>
+    <SlideWrapper
+      theme={theme}
+      progressHeader={progressHeader}
+      eyebrow="Language Mastery"
+      eyebrowIcon={<Code2 className="h-3.5 w-3.5" />}
+      chapter="04 · Craft"
+    >
+      <div className="space-y-5">
+        {/* Dominant Language Hero */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-white/70">
+              Primary Tongue
+            </span>
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full"
+              style={{ backgroundColor: theme.accent, color: theme.accentText }}
+            >
+              <Sparkles className="h-3 w-3" />
+              {stats.polyglotCount} {stats.polyglotCount === 1 ? "language" : "languages"}
+            </span>
+          </div>
+
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              {primaryLang?.name || "Polyglot"}
+            </h2>
+            {primaryLang && (
+              <span
+                className="font-serif italic text-3xl sm:text-4xl tabular-nums"
+                style={{ color: "#F9A8D4" }}
+              >
+                {primaryLang.percentage}%
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="space-y-4 animate-in zoom-in duration-500">
-           <div className="relative inline-block">
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full blur-xl opacity-50"></div>
-              <h2 className="relative text-5xl md:text-6xl font-black text-foreground">{topLanguage}</h2>
-           </div>
-           <p className="text-xl text-muted-foreground">
-             is your native tongue <span className="text-primary font-bold">({topPercentage}%)</span>
-           </p>
-        </div>
+        {/* Segmented Proportion Ribbon */}
+        {languages.length > 0 && (
+          <div className="h-4 w-full rounded-full overflow-hidden flex gap-0.5 bg-black/30 p-0.5">
+            {languages.map((lang) => (
+              <div
+                key={lang.name}
+                title={`${lang.name}: ${lang.percentage}%`}
+                className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-700"
+                style={{
+                  width: `${Math.max(lang.percentage, 3)}%`,
+                  backgroundColor: lang.color,
+                }}
+              />
+            ))}
+          </div>
+        )}
 
-        <div className="w-full space-y-4 pt-6">
+        {/* Ranked Language List */}
+        <div className="space-y-2.5">
           {languages.map((lang, i) => (
-            <div key={lang.name} className="space-y-2">
-              <div className="flex justify-between text-sm font-medium">
-                <span className="flex items-center gap-2">
-                   <span className="text-muted-foreground text-xs w-4">#{i + 1}</span>
-                   {lang.name}
+            <div
+              key={lang.name}
+              className="rounded-2xl bg-white/[0.08] border border-white/15 p-3.5 space-y-2"
+            >
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-mono text-white/60 w-5 tabular-nums">
+                    0{i + 1}
+                  </span>
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: lang.color }}
+                  />
+                  <span className="font-semibold text-white">{lang.name}</span>
+                </div>
+                <span className="font-mono text-xs font-bold text-white tabular-nums">
+                  {lang.percentage}%
                 </span>
-                <span className="text-muted-foreground">{lang.percentage}%</span>
               </div>
-              <div className="h-3 bg-secondary/50 rounded-full overflow-hidden p-[2px]">
+
+              <div className="h-1.5 w-full rounded-full bg-black/30 overflow-hidden">
                 <div
-                  className={`h-full ${lang.color} rounded-full transition-all duration-1000 ease-out`}
-                  style={{ width: `${lang.percentage}%` }}
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${lang.percentage}%`,
+                    backgroundColor: lang.color,
+                  }}
                 />
               </div>
             </div>
           ))}
-          {languages.length === 0 && <p className="text-muted-foreground">No language data available</p>}
-        </div>
 
-        <p className="text-xs text-muted-foreground/50 font-mono pt-4">{"// your polyglot journey"}</p>
+          {languages.length === 0 && (
+            <div className="rounded-2xl bg-white/[0.08] border border-white/15 p-6 text-center text-sm text-white/75">
+              No repository language data available for {stats.year}.
+            </div>
+          )}
+        </div>
       </div>
     </SlideWrapper>
   )

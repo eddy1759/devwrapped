@@ -1,77 +1,109 @@
 "use client"
 
+import type { ReactNode } from "react"
+import { AlertTriangle, CheckCircle2, GitCommitHorizontal, Quote } from "lucide-react"
 import { SlideWrapper } from "@/components/slide-wrapper"
-import { GitCommit, AlertCircle, CheckCircle2 } from "lucide-react"
-import type { GitHubUser, GitHubStats } from "@/lib/types"
+import { SLIDE_THEMES, type SlideTheme } from "@/lib/slide-themes"
+import type { GitHubStats } from "@/lib/types"
 
 interface CommitMessagesSlideProps {
-  user?: GitHubUser
-  stats?: GitHubStats
+  stats: GitHubStats
+  theme?: SlideTheme
+  progressHeader?: ReactNode
 }
 
-
-const isNaughtyCommit = (msg: string) => {
-  const naughtyPatterns = ["wip", "fix", "update", "test", "asdf", "stuff", "changes", "misc", "temp", "final", "update readme", "initial commit"]
-  return naughtyPatterns.some((p) => msg.toLowerCase().includes(p))
-}
-
-export function CommitMessagesSlide({ stats }: CommitMessagesSlideProps) {
-  const commits = stats?.commitMessages || []
-  const naughtyCount = commits.filter((c) => isNaughtyCommit(c.message)).length
-  const isNaughty = naughtyCount > commits.length / 2
+export function CommitMessagesSlide({
+  stats,
+  theme = SLIDE_THEMES[7],
+  progressHeader,
+}: CommitMessagesSlideProps) {
+  const discipline = stats.commitDiscipline
+  const topMessages = discipline.topMessages || []
 
   return (
-    <SlideWrapper className="text-center">
-      <div className="h-full flex flex-col items-center justify-center space-y-8 w-full max-w-md">
-        
-        <div className="flex items-center gap-2 text-primary/80 bg-primary/10 px-4 py-1.5 rounded-full">
-          <GitCommit className="h-4 w-4" />
-          <span className="text-xs font-mono uppercase tracking-widest font-bold">Commit Habits</span>
-        </div>
-
-        <div className="space-y-2">
-          <h2 className="text-4xl font-bold text-foreground">
-             The <span className={isNaughty ? "text-red-400" : "text-emerald-400"}>
-                {isNaughty ? "Naughty List" : "Nice List"}
-             </span>
-          </h2>
-          <p className="text-muted-foreground">
-            {isNaughty ? "Santa found some vague commits..." : "Clean history, happy Santa!"}
-          </p>
-        </div>
-
-        <div className="w-full space-y-3">
-          {commits.slice(0, 5).map((commit, i) => (
-            <div key={commit.message + i} className="group flex items-center justify-between bg-secondary/30 hover:bg-secondary/50 transition-colors rounded-xl p-3 border border-border/50">
-              <div className="flex items-center gap-3 overflow-hidden text-left">
-                <span className="text-xs font-mono text-muted-foreground w-6 text-center">#{i + 1}</span>
-                <code className="text-foreground font-mono text-sm truncate max-w-[200px]" title={commit.message}>
-                  "{commit.message}"
-                </code>
-              </div>
-              
-              <div className="flex items-center gap-2 shrink-0">
-                {isNaughtyCommit(commit.message) ? 
-                  <AlertCircle className="h-4 w-4 text-red-400" /> : 
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400/50" />
-                }
-                <span className="bg-background/50 px-2 py-1 rounded text-xs font-bold text-muted-foreground">
-                  {commit.count}x
-                </span>
-              </div>
+    <SlideWrapper
+      theme={theme}
+      progressHeader={progressHeader}
+      eyebrow="Commit Craft"
+      eyebrowIcon={<GitCommitHorizontal className="h-3.5 w-3.5" />}
+      chapter="08 · Discipline"
+    >
+      <div className="space-y-4">
+        {/* Grade & Score Header (High-Contrast Warm Cream Ink) */}
+        <div className="rounded-2xl bg-black/[0.045] border border-black/12 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="h-14 w-14 rounded-2xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: "#111114", color: "#1ED760" }}
+            >
+              <span className="text-3xl font-serif italic">{discipline.grade}</span>
             </div>
-          ))}
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 font-semibold">
+                Clarity Grade
+              </p>
+              <p className="text-2xl font-extrabold text-[#111114] tabular-nums">
+                {discipline.score}{" "}
+                <span className="text-xs font-mono font-medium text-zinc-600">/ 100</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="text-right space-y-0.5">
+            <p className="text-xs font-mono font-bold text-[#15803D] tabular-nums">
+              {discipline.conventionalRatio}% conventional
+            </p>
+            <p className="text-[11px] font-mono text-zinc-600 tabular-nums">
+              avg {discipline.avgLength} chars · {discipline.totalAnalyzed} analyzed
+            </p>
+          </div>
         </div>
 
-        {commits.length > 0 && (
-          <div className={`w-full p-4 rounded-xl border ${isNaughty ? "bg-red-500/10 border-red-500/20" : "bg-emerald-500/10 border-emerald-500/20"}`}>
-            <p className={`text-sm font-medium ${isNaughty ? "text-red-400" : "text-emerald-400"}`}>
-              {isNaughty
-                ? `"${commits[0]?.message}" was your #1 commit. Be more descriptive!`
-                : "Great job writing meaningful commit messages!"}
+        {/* Notable Commit Quote */}
+        {discipline.notableCommit && (
+          <div className="rounded-2xl bg-[#111114] text-white p-4 relative shadow-lg">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[#1ED760] mb-1.5 font-semibold">
+              <Quote className="h-3 w-3" />
+              <span>Signature Commit</span>
+            </div>
+            <p className="font-mono text-xs sm:text-sm text-white/95 leading-relaxed break-words">
+              &ldquo;{discipline.notableCommit}&rdquo;
             </p>
           </div>
         )}
+
+        {/* Top Commit Signatures */}
+        <div className="space-y-2">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 font-semibold px-1">
+            Most Repeated Messages
+          </p>
+          {topMessages.length > 0 ? (
+            topMessages.slice(0, 4).map((item, idx) => (
+              <div
+                key={`${item.message}-${idx}`}
+                className="rounded-xl bg-black/[0.045] border border-black/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {item.isVague ? (
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+                  )}
+                  <code className="text-xs font-mono text-[#111114] truncate font-medium">
+                    {item.message}
+                  </code>
+                </div>
+                <span className="text-[11px] font-mono font-bold text-zinc-700 bg-black/[0.06] px-2 py-0.5 rounded-md shrink-0 tabular-nums">
+                  {item.count}×
+                </span>
+              </div>
+            ))
+          ) : (
+            <div className="rounded-xl bg-black/[0.045] border border-black/10 p-4 text-center text-xs text-zinc-700">
+              Not enough public commit history in {stats.year} to rank repeated messages.
+            </div>
+          )}
+        </div>
       </div>
     </SlideWrapper>
   )
