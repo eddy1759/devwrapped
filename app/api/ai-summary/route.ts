@@ -1,97 +1,104 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { NextResponse } from "next/server";
+import { GoogleGenerativeAI } from "@google/generative-ai"
+import { NextResponse } from "next/server"
+import type { GitHubStats } from "@/lib/types"
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+type SummaryTone = "roast" | "hype"
 
-const FALLBACK_ROASTS: Record<string, string> = {
-  "AI Engineer": "You're just wrapping the LLM API and calling it 'Engineering', aren't you?",
-  "React": "Another useEffect dependency array missing? Typical.",
-  "Next.js": "Enjoying your server components or are you still debugging hydration errors?",
-  "Backend": "You probably think CSS is a programming language error.",
-  "Python": "Still fighting with indentation? Classic.",
-  "JavaScript": "node_modules so big it has its own gravitational pull.",
-  "TypeScript": "'any' is not a type system. Try again.",
-  "default": "You coded so much this year even the AI is tired of analyzing it."
-};
+function buildFallbackSummary(stats: GitHubStats, tone: SummaryTone): string {
+  const topLang = stats.topLanguages[0]?.name || "code"
+  const stack = stats.detectedStack?.name || topLang
+  const chronotype = stats.chronotype?.label || "Night Owl"
+  const streak = stats.longestStreak || 0
+  const total = stats.totalContributions || stats.totalCommits || 0
+  const archetype = stats.archetype?.title || "The Intentional Builder"
 
-interface DevStats {
-  topLanguages: Array<{ name: string; percentage: number }>;
-  detectedFramework?: { name: string };
-  totalCommits: number;
-  longestStreak: number;
-  starsReceived: number;
-  commitMessages: Array<{ message: string }>;
-  isNightOwl: boolean;
-  peakHour: number;
+  if (tone === "hype") {
+    if (streak >= 14) {
+      return `${archetype}: ${total.toLocaleString()} contributions in ${stats.year} anchored by a ${streak}-day streak in ${stack}. Pure ${chronotype.toLowerCase()} mastery.`
+    }
+    return `${archetype} in ${stats.year} — ${total.toLocaleString()} contributions across ${topLang} and ${stack}, proving consistency beats noise.`
+  }
+
+  if (total < 60) {
+    return `${total} contributions in ${stats.year}? Calling "${stack}" your lifestyle while guarding your work-life balance like Fort Knox.`
+  }
+  if (stats.commitDiscipline?.grade === "C") {
+    return `${total.toLocaleString()} contributions in ${topLang}, yet your git log still reads like cryptic sticky notes at ${stats.peakWindowLabel}.`
+  }
+  return `Peak ${chronotype.toLowerCase()} energy: ${total.toLocaleString()} ${stats.year} contributions in ${topLang}, and your ${streak}-day streak still couldn't refactor your sleep schedule.`
 }
 
-async function generateAISummary(stats: DevStats, timeoutMs: number = 4000): Promise<string> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+async function generateAISummary(stats: GitHubStats, tone: SummaryTone, timeoutMs = 8000): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim()
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY not configured")
+  }
+
+  const genAI = new GoogleGenerativeAI(apiKey)
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
 
   try {
-    const model = genAI.getGenerativeModel({ 
-        model: "gemini-2.5-flash",
-        // @ts-ignore - The SDK types might lag behind, but this option exists
-        requestOptions: { signal: controller.signal } 
-    });
-    
-    const prompt = `
-      You are a sarcastic, witty developer personality (like Silicon Valley HBO). Analyze these developer stats for 2025 and roast this developer in two sentences, witty sentence based on these stats:.
-      - Framework: ${stats.detectedFramework?.name}
-      - Top Language: ${stats.topLanguages[0]?.name}
-      - Longest Streak: ${stats.longestStreak}
-      - Commits: ${stats.totalCommits}
-      - Vibe: ${stats.isNightOwl ? "Night Owl" : "Early Bird"}
-      - Peak Hour: ${stats.peakHour}:00
-      - Stars Received: ${stats.starsReceived}
-      - Best Commit: "${stats.commitMessages[0]?.message}"
-      
-      Make it bite-sized (under 25 words). Be sarcastic.
-    `;
+    const model = genAI.getGenerativeModel(
+      { model: "gemini-2.5-flash" },
+      { signal: controller.signal } as Record<string, unknown>,
+    )
 
-    const result = await model.generateContent(prompt);
-    clearTimeout(timeoutId);
-    
-    const text = result.response.text().trim();
-    if (!text) throw new Error("Empty response");
-    return text;
-    
+    const toneDirection =
+      tone === "hype"
+        ? "Write as a sharp, classy editorial magazine tribute (like Wired or Monocle): celebratory, observant, zero clichés."
+        : "Write with dry, razor-sharp Silicon Valley wit (sarcastic roast, affectionate, clever, zero mean-spiritedness)."
+
+    const prompt = `
+${toneDirection}
+Analyze this developer's ${stats.year} GitHub telemetry and write exactly 2 crisp sentences (max 38 words total). No hashtags, no emojis, no quotes around the output.
+
+Stats:
+- Archetype: ${stats.archetype?.title} (${stats.archetype?.percentileLabel})
+- Stack & Top Language: ${stats.detectedStack?.name} / ${stats.topLanguages[0]?.name || "Polyglot"} (${stats.topLanguages[0]?.percentage || 0}%)
+- Total Contributions: ${stats.totalContributions} across ${stats.activeDays} active days
+- Longest Streak: ${stats.longestStreak} days | Best Month: ${stats.bestMonth?.name}
+- Chronotype & Peak Window: ${stats.chronotype?.label} (${stats.peakWindowLabel})
+- Commit Grade: ${stats.commitDiscipline?.grade} | Top Commit: "${stats.commitDiscipline?.topMessages[0]?.message || "ship"}"
+- Stars Earned: ${stats.starsReceived} | PRs Merged: ${stats.pullRequestsMerged}
+`.trim()
+
+    const result = await model.generateContent(prompt)
+    clearTimeout(timeoutId)
+
+    const text = result.response.text().trim().replace(/^["']|["']$/g, "")
+    if (!text) throw new Error("Empty Gemini response")
+    return text
   } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
+    clearTimeout(timeoutId)
+    throw error
   }
 }
 
-
-function getIntelligentFallback(stats: DevStats): string {
-  const topLang = stats.topLanguages[0]?.name;
-  const framework = stats.detectedFramework?.name;
-  
-  if (framework && FALLBACK_ROASTS[framework]) return FALLBACK_ROASTS[framework];
-  if (topLang && FALLBACK_ROASTS[topLang]) return FALLBACK_ROASTS[topLang];
-  if (stats.totalCommits < 50) return "Those commit numbers looking kinda sus. Taking 'work-life balance' a bit too literally?";
-  
-  return FALLBACK_ROASTS["default"];
-}
-
 export async function POST(req: Request) {
-  let stats: DevStats | null = null;
-  
+  let stats: GitHubStats | null = null
+  let tone: SummaryTone = "roast"
+
   try {
-    const body = await req.json();
-    stats = body.stats;
-    
-    if (!stats?.topLanguages) throw new Error("Invalid stats");
+    const body = (await req.json()) as { stats?: GitHubStats; tone?: SummaryTone }
+    stats = body.stats ?? null
+    tone = body.tone === "hype" ? "hype" : "roast"
 
-    const summary = await generateAISummary(stats, 4000); // 4s timeout
-    
-    return NextResponse.json({ summary, source: "ai" });
+    if (!stats || typeof stats.year !== "number") {
+      return NextResponse.json({ error: "Invalid stats payload" }, { status: 400 })
+    }
 
+    if (!process.env.GEMINI_API_KEY?.trim()) {
+      return NextResponse.json({ summary: buildFallbackSummary(stats, tone), source: "fallback" })
+    }
+
+    const summary = await generateAISummary(stats, tone, 8000)
+    return NextResponse.json({ summary, source: "ai" })
   } catch (error) {
-    console.error("AI Fallback triggered:", error);
-    
-    const fallback = stats ? getIntelligentFallback(stats) : FALLBACK_ROASTS["default"];
-    return NextResponse.json({ summary: fallback, source: "fallback" });
+    console.warn("AI summary fallback triggered:", error)
+    const fallback = stats
+      ? buildFallbackSummary(stats, tone)
+      : "Clean commits, late hours, and relentless curiosity defined your year in code."
+    return NextResponse.json({ summary: fallback, source: "fallback" })
   }
 }
