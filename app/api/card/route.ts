@@ -2,10 +2,12 @@ import { NextResponse } from "next/server"
 import { fetchWrappedForUser, GitHubApiError, USERNAME_RE } from "@/lib/github-service"
 import type { ContributionDay } from "@/lib/types"
 
-type CardTheme = "pulse" | "sunset" | "berry" | "cream"
+type CardTheme = "iridescent" | "solaris" | "hyperion" | "botanical" | "noir" | "gallery"
 
 interface SvgThemePalette {
-  bg: string
+  gradStart: string
+  gradMid: string
+  gradEnd: string
   border: string
   surface: string
   surfaceBorder: string
@@ -18,63 +20,99 @@ interface SvgThemePalette {
 }
 
 const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
-  pulse: {
-    bg: "#07140E",
-    border: "#183929",
-    surface: "#0D2118",
-    surfaceBorder: "#1C4532",
+  iridescent: {
+    gradStart: "#18123B",
+    gradMid: "#0B1633",
+    gradEnd: "#062B24",
+    border: "rgba(255,255,255,0.18)",
+    surface: "rgba(6,8,16,0.38)",
+    surfaceBorder: "rgba(255,255,255,0.14)",
     text: "#FFFFFF",
-    muted: "#94B8A5",
-    accent: "#1ED760",
-    pillBg: "#1ED760",
-    pillText: "#05140A",
-    heat: ["#132A1F", "#175B34", "#1A8C4A", "#1DB954", "#1ED760"],
+    muted: "#B4C2D9",
+    accent: "#34D399",
+    pillBg: "#34D399",
+    pillText: "#041610",
+    heat: ["#131C33", "#115E59", "#0891B2", "#38BDF8", "#34D399"],
   },
-  sunset: {
-    bg: "#111547",
-    border: "#2A307A",
-    surface: "#191E5C",
-    surfaceBorder: "#32388C",
+  solaris: {
+    gradStart: "#241452",
+    gradMid: "#2A123E",
+    gradEnd: "#3E1520",
+    border: "rgba(255,255,255,0.18)",
+    surface: "rgba(10,6,20,0.38)",
+    surfaceBorder: "rgba(255,255,255,0.14)",
     text: "#FFFFFF",
-    muted: "#B4BAE8",
-    accent: "#FF6B4A",
-    pillBg: "#FF6B4A",
-    pillText: "#FFFFFF",
-    heat: ["#22286E", "#6F365D", "#B84950", "#FF6B4A", "#FBBF24"],
+    muted: "#D4BDE3",
+    accent: "#FB923C",
+    pillBg: "#FB923C",
+    pillText: "#1C0802",
+    heat: ["#261645", "#881337", "#EA580C", "#FB923C", "#FBBF24"],
   },
-  berry: {
-    bg: "#2D0920",
-    border: "#5E1945",
-    surface: "#3F0F2E",
-    surfaceBorder: "#6D2052",
+  hyperion: {
+    gradStart: "#151D4A",
+    gradMid: "#241345",
+    gradEnd: "#3D1036",
+    border: "rgba(255,255,255,0.18)",
+    surface: "rgba(8,6,20,0.38)",
+    surfaceBorder: "rgba(255,255,255,0.14)",
     text: "#FFFFFF",
-    muted: "#E8B0D0",
-    accent: "#F43F8E",
-    pillBg: "#F43F8E",
-    pillText: "#FFFFFF",
-    heat: ["#4E1439", "#7E1F59", "#B42A73", "#EC3B8E", "#F9A8D4"],
+    muted: "#C8BEE3",
+    accent: "#F472B6",
+    pillBg: "#F472B6",
+    pillText: "#1C0512",
+    heat: ["#1C1945", "#2563EB", "#7C3AED", "#D946EF", "#F472B6"],
   },
-  cream: {
-    bg: "#F6F2E8",
-    border: "#D8D0BE",
-    surface: "#EAE3D2",
-    surfaceBorder: "#CFC6B2",
-    text: "#111114",
-    muted: "#57534E",
-    accent: "#15803D",
-    pillBg: "#111114",
-    pillText: "#1ED760",
-    heat: ["#DFD9C7", "#A7E3B9", "#4ADE80", "#16A34A", "#14532D"],
+  botanical: {
+    gradStart: "#08243E",
+    gradMid: "#082C38",
+    gradEnd: "#073626",
+    border: "rgba(255,255,255,0.18)",
+    surface: "rgba(4,12,20,0.38)",
+    surfaceBorder: "rgba(255,255,255,0.14)",
+    text: "#FFFFFF",
+    muted: "#A7CED6",
+    accent: "#4ADE80",
+    pillBg: "#4ADE80",
+    pillText: "#04180B",
+    heat: ["#0D2A38", "#0F766E", "#16A34A", "#4ADE80", "#86EFAC"],
+  },
+  noir: {
+    gradStart: "#240E2B",
+    gradMid: "#1B112B",
+    gradEnd: "#2F1616",
+    border: "rgba(255,255,255,0.18)",
+    surface: "rgba(8,6,14,0.42)",
+    surfaceBorder: "rgba(255,255,255,0.14)",
+    text: "#FFFFFF",
+    muted: "#D4BDC7",
+    accent: "#FCD34D",
+    pillBg: "#FCD34D",
+    pillText: "#1E1102",
+    heat: ["#291529", "#9F1239", "#EA580C", "#F59E0B", "#FDE68A"],
+  },
+  gallery: {
+    gradStart: "#F3EFE6",
+    gradMid: "#FAF8F4",
+    gradEnd: "#EFE9FC",
+    border: "#D6CFC0",
+    surface: "rgba(255,255,255,0.78)",
+    surfaceBorder: "#DDD6C7",
+    text: "#09090B",
+    muted: "#52525B",
+    accent: "#059669",
+    pillBg: "#09090B",
+    pillText: "#34D399",
+    heat: ["#E4DFD4", "#A7F3D0", "#34D399", "#059669", "#09090B"],
   },
 }
 
 function resolveCardTheme(raw: string): CardTheme {
   const lower = raw.toLowerCase()
-  if (lower === "sunset" || lower === "berry" || lower === "cream" || lower === "pulse") {
-    return lower
-  }
-  if (lower === "alabaster") return "cream"
-  return "pulse"
+  if (lower in SVG_THEMES) return lower as CardTheme
+  if (lower === "sunset") return "solaris"
+  if (lower === "berry") return "hyperion"
+  if (lower === "cream" || lower === "alabaster") return "gallery"
+  return "iridescent"
 }
 
 function escapeXml(value: string): string {
@@ -138,7 +176,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const username = searchParams.get("username")?.trim() || ""
     const rawYear = Number(searchParams.get("year"))
-    const theme = resolveCardTheme(searchParams.get("theme") || "pulse")
+    const theme = resolveCardTheme(searchParams.get("theme") || "iridescent")
 
     if (!username || !USERNAME_RE.test(username)) {
       return NextResponse.json({ error: "Invalid GitHub username." }, { status: 400 })
@@ -174,11 +212,19 @@ export async function GET(request: Request) {
 
     const svg = `
 <svg width="800" height="332" viewBox="0 0 800 332" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DevWrapped ${stats.year} card for ${handleText}">
-  <rect x="0.5" y="0.5" width="799" height="331" rx="20" fill="${p.bg}" stroke="${p.border}" />
+  <defs>
+    <linearGradient id="meshBg" x1="0" y1="0" x2="800" y2="332" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${p.gradStart}" />
+      <stop offset="50%" stop-color="${p.gradMid}" />
+      <stop offset="100%" stop-color="${p.gradEnd}" />
+    </linearGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="799" height="331" rx="22" fill="url(#meshBg)" stroke="${p.border}" />
 
   <!-- Header -->
   <text x="28" y="34" fill="${p.muted}" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="2.2">DEVWRAPPED ${stats.year}</text>
-  <text x="28" y="60" fill="${p.text}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="23" font-weight="800">${handleText}</text>
+  <text x="28" y="60" fill="${p.text}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="800">${handleText}</text>
   <text x="28" y="80" fill="${p.accent}" font-family="Georgia, serif" font-style="italic" font-size="15">${archetypeText}</text>
 
   <!-- Percentile Pill -->
