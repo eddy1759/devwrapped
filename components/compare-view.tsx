@@ -99,7 +99,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
       setIsDownloading(true)
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
-        backgroundColor: "#091118",
+        backgroundColor: "#070B1E",
         pixelRatio: 3,
         style: { transform: "scale(1)" },
       })
@@ -145,20 +145,23 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
       <header className="w-full max-w-4xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="h-8 w-8 rounded-full bg-[#1ED760]/15 border border-[#1ED760]/40 flex items-center justify-center text-[#1ED760] group-hover:bg-[#1ED760]/25 transition-colors">
+            <div
+              className="h-8 w-8 rounded-full flex items-center justify-center text-white shadow"
+              style={{ background: "linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #7C3AED 100%)" }}
+            >
               <Terminal className="h-4 w-4" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-white">
-              Dev<span className="font-serif italic text-[#1ED760] font-normal text-base">Wrapped</span>
+            <span className="font-display text-sm font-extrabold tracking-tight text-white">
+              Dev<span className="font-serif italic text-emerald-300 font-normal text-base">Wrapped</span>
             </span>
           </Link>
-          <span className="text-[11px] font-mono uppercase tracking-widest text-white/75 border border-white/15 bg-white/[0.06] px-3 py-0.5 rounded-full">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-white/80 liquid-glass px-3 py-0.5 rounded-full">
             Head-to-Head
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-full border border-white/15 bg-white/[0.06] p-0.5">
+          <div className="inline-flex rounded-full border border-white/15 bg-white/[0.07] p-0.5 backdrop-blur-md">
             {years.map((yr) => (
               <button
                 key={yr}
@@ -166,8 +169,8 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                 onClick={() => yr !== year && handleYearSwitch(yr)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer ${
                   yr === year
-                    ? "bg-[#1ED760] text-[#05140A] font-bold"
-                    : "text-white/70 hover:text-white"
+                    ? "bg-white text-[#06070B] font-bold"
+                    : "text-white/75 hover:text-white"
                 }`}
               >
                 {yr}
@@ -177,7 +180,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
 
           <Link
             href="/"
-            className="h-8 px-3.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] inline-flex items-center gap-1.5 text-xs text-white/80 hover:text-white transition-colors"
+            className="h-8 px-3.5 rounded-full border border-white/15 bg-white/[0.07] hover:bg-white/[0.15] inline-flex items-center gap-1.5 text-xs text-white/85 hover:text-white transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Unwrap Single</span>
@@ -187,32 +190,32 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
 
       <div className="w-full max-w-4xl mx-auto px-4 py-6 space-y-6 flex-1">
         {isLoading ? (
-          <div className="wrapped-glass rounded-3xl p-10 text-center space-y-4 animate-atelier-in">
-            <div className="h-12 w-12 rounded-2xl bg-[#1ED760]/15 border border-[#1ED760]/35 flex items-center justify-center mx-auto">
-              <div className="h-5 w-5 border-2 border-[#1ED760] border-t-transparent rounded-full animate-spin" />
+          <div className="liquid-glass rounded-3xl p-10 text-center space-y-4 animate-atelier-in">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-400/15 border border-emerald-300/35 flex items-center justify-center mx-auto">
+              <div className="h-5 w-5 border-2 border-emerald-300 border-t-transparent rounded-full animate-spin" />
             </div>
-            <p className="text-lg font-bold text-white">
+            <p className="font-display text-lg font-bold text-white">
               Comparing @{initialUserA} vs @{initialUserB}
             </p>
-            <p className="text-xs font-mono text-white/65">
+            <p className="text-xs font-mono text-white/70">
               Analyzing {year} contributions, streaks, stars &amp; commit craft
             </p>
           </div>
         ) : error || !data ? (
-          <div className="wrapped-glass rounded-3xl p-8 max-w-md mx-auto text-center space-y-5 animate-atelier-in">
+          <div className="liquid-glass rounded-3xl p-8 max-w-md mx-auto text-center space-y-5 animate-atelier-in">
             <div className="h-12 w-12 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center mx-auto text-rose-300">
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-white">Comparison Unavailable</h2>
-              <p className="text-sm text-white/70">{error || "Could not load comparison."}</p>
+              <h2 className="font-display text-xl font-bold text-white">Comparison Unavailable</h2>
+              <p className="text-sm text-white/75">{error || "Could not load comparison."}</p>
             </div>
             <div className="flex gap-2.5 justify-center">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push("/")}
-                className="rounded-full border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white cursor-pointer"
+                className="rounded-full border-white/15 bg-white/[0.06] hover:bg-white/[0.14] hover:text-white text-white cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Home</span>
@@ -220,7 +223,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
               <Button
                 type="button"
                 onClick={() => loadComparison(year)}
-                className="rounded-full bg-[#1ED760] text-[#05140A] font-bold cursor-pointer"
+                className="rounded-full bg-emerald-400 text-[#041610] font-bold cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>Retry</span>
@@ -229,38 +232,39 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
           </div>
         ) : (
           <>
-            {/* Downloadable VS Card */}
+            {/* Downloadable Aurora Mesh VS Card */}
             <div
               ref={cardRef}
-              className="rounded-3xl p-6 sm:p-8 space-y-6 animate-atelier-in"
+              className="rounded-[28px] p-6 sm:p-8 space-y-6 animate-atelier-in relative overflow-hidden"
               style={{
-                backgroundColor: "#091118",
-                border: "1px solid #1E2E3A",
+                background:
+                  "radial-gradient(circle at 12% 16%, rgba(16, 185, 129, 0.45) 0%, transparent 48%), radial-gradient(circle at 88% 20%, rgba(124, 58, 237, 0.55) 0%, transparent 50%), radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.35) 0%, transparent 52%), linear-gradient(155deg, #070B1E 0%, #0E132B 100%)",
+                border: "1px solid rgba(255, 255, 255, 0.18)",
                 color: "#FFFFFF",
               }}
             >
               {/* Matchup Header */}
               <div
                 className="flex flex-col sm:flex-row items-center justify-between gap-5 pb-6"
-                style={{ borderBottom: "1px solid #1A2734" }}
+                style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.14)" }}
               >
-                {/* Left User (#1ED760) */}
+                {/* Left User */}
                 <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full sm:w-auto">
                   <img
                     src={`/api/avatar?url=${encodeURIComponent(data.left.user.avatar_url)}`}
                     alt={data.left.user.login}
                     crossOrigin="anonymous"
                     className="h-14 w-14 rounded-full object-cover shrink-0"
-                    style={{ border: "2.5px solid #1ED760" }}
+                    style={{ border: "2.5px solid #34D399" }}
                   />
                   <div className="min-w-0">
-                    <p className="text-base font-extrabold truncate" style={{ color: "#FFFFFF" }}>
+                    <p className="font-display text-base font-extrabold truncate" style={{ color: "#FFFFFF" }}>
                       {data.left.user.name || data.left.user.login}
                     </p>
-                    <p className="text-xs font-mono font-bold truncate" style={{ color: "#1ED760" }}>
+                    <p className="text-xs font-mono font-bold truncate" style={{ color: "#34D399" }}>
                       @{data.left.user.login}
                     </p>
-                    <p className="text-[11px] font-mono" style={{ color: "#A6B0C3" }}>
+                    <p className="text-[11px] font-mono" style={{ color: "#B4C2D9" }}>
                       {data.left.stats.archetype.percentileLabel}
                     </p>
                   </div>
@@ -269,10 +273,13 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                 {/* Center Score Crest */}
                 <div className="flex flex-col items-center gap-1.5 shrink-0 px-3">
                   <div
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider shadow"
                     style={{
-                      backgroundColor: data.winner === "right" ? "#A855F7" : "#1ED760",
-                      color: data.winner === "right" ? "#FFFFFF" : "#05140A",
+                      background:
+                        data.winner === "right"
+                          ? "linear-gradient(90deg, #8B5CF6 0%, #EC4899 100%)"
+                          : "linear-gradient(90deg, #10B981 0%, #06B6D4 100%)",
+                      color: data.winner === "right" ? "#FFFFFF" : "#041610",
                     }}
                   >
                     {data.winner !== "tie" ? (
@@ -288,13 +295,13 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                   </div>
                   <span
                     className="text-[10px] font-mono uppercase tracking-[0.2em]"
-                    style={{ color: "#A6B0C3" }}
+                    style={{ color: "#B4C2D9" }}
                   >
                     DevWrapped {year}
                   </span>
                 </div>
 
-                {/* Right User (#A855F7) */}
+                {/* Right User */}
                 <div className="flex items-center sm:flex-row-reverse gap-3.5 min-w-0 flex-1 w-full sm:w-auto sm:text-right">
                   <img
                     src={`/api/avatar?url=${encodeURIComponent(data.right.user.avatar_url)}`}
@@ -304,13 +311,13 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                     style={{ border: "2.5px solid #A855F7" }}
                   />
                   <div className="min-w-0">
-                    <p className="text-base font-extrabold truncate" style={{ color: "#FFFFFF" }}>
+                    <p className="font-display text-base font-extrabold truncate" style={{ color: "#FFFFFF" }}>
                       {data.right.user.name || data.right.user.login}
                     </p>
                     <p className="text-xs font-mono font-bold truncate" style={{ color: "#C084FC" }}>
                       @{data.right.user.login}
                     </p>
-                    <p className="text-[11px] font-mono" style={{ color: "#A6B0C3" }}>
+                    <p className="text-[11px] font-mono" style={{ color: "#B4C2D9" }}>
                       {data.right.stats.archetype.percentileLabel}
                     </p>
                   </div>
@@ -330,14 +337,14 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                       <div className="flex items-center justify-between text-xs font-mono">
                         <span
                           className="font-bold tabular-nums"
-                          style={{ color: row.winner === "left" ? "#1ED760" : "#CBD5E1" }}
+                          style={{ color: row.winner === "left" ? "#34D399" : "#CBD5E1" }}
                         >
                           {row.leftValue.toLocaleString()}
                           {row.suffix || ""}
                         </span>
                         <span
                           className="text-[11px] uppercase tracking-widest"
-                          style={{ color: "#A6B0C3" }}
+                          style={{ color: "#B4C2D9" }}
                         >
                           {row.label}
                         </span>
@@ -352,20 +359,26 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
 
                       <div
                         className="h-3 w-full rounded-full overflow-hidden flex gap-[2px]"
-                        style={{ backgroundColor: "#131E29" }}
+                        style={{ backgroundColor: "rgba(6, 8, 16, 0.55)" }}
                       >
                         <div
                           className="h-full transition-all duration-500"
                           style={{
                             width: `${leftPct}%`,
-                            backgroundColor: row.winner === "left" ? "#1ED760" : "#225B3A",
+                            background:
+                              row.winner === "left"
+                                ? "linear-gradient(90deg, #10B981 0%, #34D399 100%)"
+                                : "#1E4B40",
                           }}
                         />
                         <div
                           className="h-full transition-all duration-500"
                           style={{
                             width: `${rightPct}%`,
-                            backgroundColor: row.winner === "right" ? "#A855F7" : "#442866",
+                            background:
+                              row.winner === "right"
+                                ? "linear-gradient(90deg, #8B5CF6 0%, #EC4899 100%)"
+                                : "#3F2763",
                           }}
                         />
                       </div>
@@ -377,10 +390,10 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
               {/* Card Footer */}
               <div
                 className="pt-4 flex items-center justify-between text-[10px] font-mono"
-                style={{ borderTop: "1px solid #1A2734", color: "#A6B0C3" }}
+                style={{ borderTop: "1px solid rgba(255, 255, 255, 0.14)", color: "#B4C2D9" }}
               >
                 <span>devwrapped · head-to-head</span>
-                <span className="font-bold" style={{ color: "#1ED760" }}>
+                <span className="font-bold" style={{ color: "#34D399" }}>
                   {year}
                 </span>
               </div>
@@ -393,7 +406,8 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                   type="button"
                   onClick={handleDownload}
                   disabled={isDownloading}
-                  className="h-10 rounded-full bg-[#1ED760] text-[#05140A] hover:bg-[#1ED760]/90 font-bold text-xs cursor-pointer"
+                  className="h-10 rounded-full font-bold text-xs cursor-pointer border-0 text-white shadow"
+                  style={{ background: "linear-gradient(90deg, #10B981 0%, #06B6D4 55%, #7C3AED 100%)" }}
                 >
                   <Download className="h-4 w-4" />
                   <span>{isDownloading ? "Rendering..." : "Download VS PNG"}</span>
@@ -403,9 +417,9 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                   type="button"
                   variant="outline"
                   onClick={handleCopyLink}
-                  className="h-10 rounded-full border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white text-white text-xs cursor-pointer"
+                  className="h-10 rounded-full border-white/15 bg-white/[0.07] hover:bg-white/[0.15] hover:text-white text-white text-xs cursor-pointer"
                 >
-                  {isCopied ? <Check className="h-4 w-4 text-[#1ED760]" /> : <Link2 className="h-4 w-4" />}
+                  {isCopied ? <Check className="h-4 w-4 text-emerald-300" /> : <Link2 className="h-4 w-4" />}
                   <span>{isCopied ? "Copied" : "Copy Link"}</span>
                 </Button>
 
@@ -413,7 +427,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                   type="button"
                   variant="outline"
                   onClick={handleShareX}
-                  className="h-10 rounded-full border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white text-white text-xs cursor-pointer"
+                  className="h-10 rounded-full border-white/15 bg-white/[0.07] hover:bg-white/[0.15] hover:text-white text-white text-xs cursor-pointer"
                 >
                   <Share2 className="h-4 w-4" />
                   <span>Post X</span>
@@ -423,13 +437,13 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
               <div className="flex items-center gap-2 text-xs font-mono">
                 <Link
                   href={`/?u=${encodeURIComponent(data.left.user.login)}&year=${year}`}
-                  className="px-3.5 py-2 rounded-full border border-[#1ED760]/30 bg-[#1ED760]/10 hover:bg-[#1ED760]/20 text-[#1ED760] font-semibold transition-colors"
+                  className="px-3.5 py-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 hover:bg-emerald-500/22 text-emerald-300 font-semibold transition-colors"
                 >
                   @{data.left.user.login} Wrapped →
                 </Link>
                 <Link
                   href={`/?u=${encodeURIComponent(data.right.user.login)}&year=${year}`}
-                  className="px-3.5 py-2 rounded-full border border-purple-400/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-semibold transition-colors"
+                  className="px-3.5 py-2 rounded-full border border-purple-400/35 bg-purple-500/12 hover:bg-purple-500/22 text-purple-300 font-semibold transition-colors"
                 >
                   @{data.right.user.login} Wrapped →
                 </Link>
@@ -437,8 +451,8 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
             </div>
 
             {/* Context Breakdown Grid */}
-            <div className="wrapped-glass rounded-3xl p-6 space-y-4">
-              <h2 className="text-xs font-mono uppercase tracking-widest text-white/70">
+            <div className="liquid-glass rounded-3xl p-6 space-y-4">
+              <h2 className="text-xs font-mono uppercase tracking-widest text-white/75">
                 Engineering Context
               </h2>
 
@@ -475,12 +489,12 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                     right: data.right.stats.archetype.title,
                   },
                 ].map((ctx) => (
-                  <div key={ctx.label} className="atelier-subcard rounded-2xl p-4 space-y-2">
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-white/60">
+                  <div key={ctx.label} className="liquid-tile rounded-2xl p-4 space-y-2">
+                    <p className="text-[10px] font-mono uppercase tracking-widest text-white/65">
                       {ctx.label}
                     </p>
                     <div className="space-y-1 text-xs">
-                      <p className="font-semibold text-[#1ED760] truncate">
+                      <p className="font-semibold text-emerald-300 truncate">
                         @{data.left.user.login}: <span className="text-white font-normal">{ctx.left}</span>
                       </p>
                       <p className="font-semibold text-purple-300 truncate">
@@ -495,10 +509,10 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
             {/* Compare Another Pair */}
             <form
               onSubmit={handleComparePair}
-              className="wrapped-glass rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-3"
+              className="liquid-glass rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-3"
             >
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/75 shrink-0">
-                <Swords className="h-4 w-4 text-[#1ED760]" />
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/80 shrink-0">
+                <Swords className="h-4 w-4 text-emerald-300" />
                 <span>New Matchup</span>
               </div>
 
@@ -509,7 +523,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
                   onChange={(e) => setNextLeft(e.target.value)}
                   placeholder="userA"
                   aria-label="First GitHub username"
-                  className="w-full h-10 rounded-full border border-white/15 bg-black/35 px-4 text-xs font-mono text-white focus:outline-none focus:border-[#1ED760]"
+                  className="w-full h-10 rounded-full border border-white/15 bg-black/35 px-4 text-xs font-mono text-white focus:outline-none focus:border-emerald-400"
                 />
                 <span className="text-xs font-mono text-white/60">vs</span>
                 <input
@@ -524,7 +538,7 @@ export function CompareView({ initialUserA, initialUserB, initialYear }: Compare
 
               <Button
                 type="submit"
-                className="h-10 px-5 rounded-full bg-[#1ED760] text-[#05140A] hover:bg-[#1ED760]/90 text-xs font-bold w-full sm:w-auto cursor-pointer"
+                className="h-10 px-5 rounded-full bg-white text-[#06070B] hover:bg-white/90 text-xs font-bold w-full sm:w-auto cursor-pointer"
               >
                 <span>Compare</span>
                 <ArrowRight className="h-3.5 w-3.5" />
