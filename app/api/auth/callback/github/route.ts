@@ -1,17 +1,25 @@
-import { type NextRequest, NextResponse } from "next/server"
 import { cookies } from "next/headers"
+import { type NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const code = searchParams.get("code")
+  const state = searchParams.get("state")
   const error = searchParams.get("error")
+
+  const cookieStore = await cookies()
+  const storedState = cookieStore.get("github_oauth_state")?.value
+  cookieStore.delete("github_oauth_state")
+
+  if (!state || !storedState || state !== storedState) {
+    return NextResponse.redirect(new URL("/?error=invalid_state", request.url))
+  }
 
   if (error || !code) {
     return NextResponse.redirect(new URL("/?error=auth_failed", request.url))
   }
 
   try {
-    // Exchange code for access token
     const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
       method: "POST",
       headers: {
@@ -27,12 +35,11 @@ export async function GET(request: NextRequest) {
 
     const tokenData = await tokenResponse.json()
 
-    if (tokenData.error || !tokenData.access_token) {
+    if (!tokenResponse.ok || tokenData.error || !tokenData.access_token) {
       console.error("Token exchange failed:", tokenData)
       return NextResponse.redirect(new URL("/?error=token_failed", request.url))
     }
 
-    // Get user data from GitHub
     const userResponse = await fetch("https://api.github.com/user", {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
@@ -40,15 +47,18 @@ export async function GET(request: NextRequest) {
       },
     })
 
+    if (!userResponse.ok) {
+      console.error("GitHub user fetch failed:", userResponse.status)
+      return NextResponse.redirect(new URL("/?error=user_fetch_failed", request.url))
+    }
+
     const userData = await userResponse.json()
 
-    // Store session in cookie (in production, use a proper session store)
-    const cookieStore = await cookies()
     cookieStore.set("github_token", tokenData.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 1 week
+      maxAge: 60 * 60 * 24 * 7,
       path: "/",
     })
 
@@ -57,12 +67,15 @@ export async function GET(request: NextRequest) {
       JSON.stringify({
         id: userData.id,
         login: userData.login,
-        name: userData.name,
+        name: userData.name ?? null,
+        bio: userData.bio ?? null,
         avatar_url: userData.avatar_url,
         html_url: userData.html_url,
-        public_repos: userData.public_repos,
-        followers: userData.followers,
-        following: userData.following,
+        location: userData.location ?? null,
+        company: userData.company ?? null,
+        public_repos: userData.public_repos ?? 0,
+        followers: userData.followers ?? 0,
+        following: userData.following ?? 0,
         created_at: userData.created_at,
       }),
       {
