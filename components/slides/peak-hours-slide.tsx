@@ -10,12 +10,14 @@ interface PeakHoursSlideProps {
   stats: GitHubStats
   theme?: SlideTheme
   progressHeader?: ReactNode
+  nextAccent?: string
 }
 
 export function PeakHoursSlide({
   stats,
   theme = SLIDE_THEMES[6],
   progressHeader,
+  nextAccent,
 }: PeakHoursSlideProps) {
   const [hoveredHour, setHoveredHour] = useState<string | null>(null)
   const hourly = stats.hourlyActivity || []
@@ -29,21 +31,26 @@ export function PeakHoursSlide({
       eyebrow="Circadian Rhythm"
       eyebrowIcon={stats.isNightOwl ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
       chapter="07 · Chronotype"
+      teaser="When you hit flow state."
+      teaserSub={`Clocking commits around ${stats.peakWindowLabel}`}
+      nextAccent={nextAccent}
     >
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-white/75">
+      <div className="space-y-3.5">
+        <div className="space-y-1">
+          <p className="text-[11px] font-mono uppercase tracking-widest text-white/75">
             Your Coding Chronotype
           </p>
-          <h2 className="text-4xl sm:text-5xl font-serif italic text-teal-200 leading-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif italic text-teal-200 leading-tight">
             {stats.chronotype.label}
           </h2>
-          <p className="text-sm text-white/80 leading-relaxed">{stats.chronotype.description}</p>
+          <p className="text-xs sm:text-sm text-white/80 leading-snug line-clamp-2">
+            {stats.chronotype.description}
+          </p>
         </div>
 
         {/* 8-block Circadian Chart */}
-        <div className="liquid-tile rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between text-[11px] font-mono">
+        <div className="liquid-tile rounded-2xl p-3 space-y-2">
+          <div className="flex items-center justify-between text-[10px] font-mono">
             <span className="uppercase tracking-wider text-white/70">
               Hourly Pulse (Local Time)
             </span>
@@ -54,7 +61,7 @@ export function PeakHoursSlide({
             </span>
           </div>
 
-          <div className="h-36 flex items-end justify-between gap-2 pt-3">
+          <div className="h-24 flex items-end justify-between gap-2 pt-2">
             {hourly.map((item) => {
               const isPeak = item.commits > 0 && item.commits === maxCommits
               const pct =
@@ -67,13 +74,13 @@ export function PeakHoursSlide({
                   onMouseLeave={() => setHoveredHour(null)}
                   onFocus={() => setHoveredHour(item.hour)}
                   aria-label={`${item.hour}: ${item.commits} commits`}
-                  className="flex-1 h-full flex flex-col items-center justify-end gap-2 group cursor-pointer focus:outline-none"
+                  className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer focus:outline-none"
                 >
                   <div className="w-full flex-1 flex items-end">
                     <div
-                      className={`w-full rounded-t-lg transition-all duration-500 ${
+                      className={`w-full rounded-t-md transition-all duration-500 ${
                         isPeak
-                          ? "shadow-[0_0_18px_rgba(45,212,191,0.45)]"
+                          ? "shadow-[0_0_16px_rgba(45,212,191,0.45)]"
                           : "bg-white/25 group-hover:bg-purple-400"
                       }`}
                       style={{
@@ -85,7 +92,7 @@ export function PeakHoursSlide({
                     />
                   </div>
                   <span
-                    className={`text-[10px] font-mono ${
+                    className={`text-[9px] font-mono ${
                       isPeak ? "font-bold text-teal-300" : "text-white/70"
                     }`}
                   >
@@ -98,29 +105,29 @@ export function PeakHoursSlide({
         </div>
 
         {/* Window & Most Active Day */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="liquid-tile rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="liquid-tile rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
+              <p className="text-[9px] font-mono uppercase tracking-wider text-white/70">
                 Peak Window
               </p>
-              <p className="font-display text-base sm:text-lg font-extrabold text-white mt-0.5 tabular-nums">
+              <p className="font-display text-sm sm:text-base font-extrabold text-white mt-0.5 tabular-nums">
                 {stats.peakWindowLabel}
               </p>
             </div>
-            <Clock className="h-5 w-5 text-teal-300 shrink-0" />
+            <Clock className="h-4 w-4 text-teal-300 shrink-0" />
           </div>
 
-          <div className="liquid-tile rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div className="liquid-tile rounded-xl p-3 flex items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
+              <p className="text-[9px] font-mono uppercase tracking-wider text-white/70">
                 Strongest Day
               </p>
-              <p className="font-display text-base sm:text-lg font-extrabold text-white mt-0.5">
+              <p className="font-display text-sm sm:text-base font-extrabold text-white mt-0.5">
                 {stats.mostActiveDay}
               </p>
             </div>
-            <Calendar className="h-5 w-5 text-purple-300 shrink-0" />
+            <Calendar className="h-4 w-4 text-purple-300 shrink-0" />
           </div>
         </div>
       </div>

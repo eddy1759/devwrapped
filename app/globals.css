@@ -129,6 +129,49 @@
   }
 }
 
+@keyframes teaserIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes insightRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shimmerBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes matrixPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
 @keyframes floatSlow {
   0%,
   100% {
@@ -143,12 +186,32 @@
   animation: wrappedReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-teaser-in {
+  animation: teaserIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-insight-in {
+  animation: insightRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shimmer-bar {
+  animation: shimmerBar 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-matrix-pulse {
+  animation: matrixPulse 1.8s ease-in-out infinite;
+}
+
 .animate-float-slow {
   animation: floatSlow 10s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-atelier-in,
+  .animate-teaser-in,
+  .animate-insight-in,
+  .animate-shimmer-bar,
+  .animate-matrix-pulse,
   .animate-float-slow,
   *,
   *::before,

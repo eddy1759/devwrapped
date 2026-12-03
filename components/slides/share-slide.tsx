@@ -29,6 +29,8 @@ export function ShareSlide({
       eyebrow="Poster Studio"
       eyebrowIcon={<Frame className="h-3.5 w-3.5" />}
       chapter="10 · Archive"
+      skipIntro
+      autoHeight
     >
       <PosterStudio user={user} stats={stats} onOpenYoy={onOpenYoy} />
     </SlideWrapper>

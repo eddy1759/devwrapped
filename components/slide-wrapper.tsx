@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import type { SlideMotif, SlideTheme } from "@/lib/slide-themes"
 
 interface SlideWrapperProps {
@@ -10,6 +10,11 @@ interface SlideWrapperProps {
   eyebrow?: string
   eyebrowIcon?: ReactNode
   chapter?: string
+  teaser?: string
+  teaserSub?: string
+  skipIntro?: boolean
+  nextAccent?: string
+  autoHeight?: boolean
   className?: string
 }
 
@@ -83,8 +88,35 @@ export function SlideWrapper({
   eyebrow,
   eyebrowIcon,
   chapter,
+  teaser,
+  teaserSub,
+  skipIntro = false,
+  nextAccent,
+  autoHeight = false,
   className = "",
 }: SlideWrapperProps) {
+  const shouldAnimateTeaser = Boolean(!skipIntro && teaser)
+  const [revealed, setRevealed] = useState<boolean>(() => !shouldAnimateTeaser)
+
+  useEffect(() => {
+    if (!shouldAnimateTeaser) {
+      setRevealed(true)
+      return
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setRevealed(true)
+      return
+    }
+    setRevealed(false)
+    const timer = setTimeout(() => {
+      setRevealed(true)
+    }, 900)
+    return () => clearTimeout(timer)
+  }, [shouldAnimateTeaser, teaser])
+
   const textClass = theme.isLight ? "text-[#09090B]" : "text-white"
   const chapterClass = theme.isLight ? "text-zinc-600" : "text-white/65"
 
@@ -100,9 +132,16 @@ export function SlideWrapper({
         color: "#FFFFFF",
       }
 
+  const sizeClasses = autoHeight
+    ? "min-h-[540px]"
+    : "h-[min(560px,calc(100svh-148px))] min-h-[480px]"
+
   return (
     <section
-      className={`wrapped-stage-shadow rounded-[30px] p-5 sm:p-7 min-h-[600px] sm:min-h-[630px] flex flex-col justify-between relative overflow-hidden animate-atelier-in ${textClass} ${className}`}
+      onClick={() => {
+        if (!revealed) setRevealed(true)
+      }}
+      className={`wrapped-stage-shadow rounded-[28px] p-4 sm:p-5 ${sizeClasses} flex flex-col justify-between relative overflow-hidden animate-atelier-in ${textClass} ${className}`}
       style={{
         background: theme.meshBackground,
         border: theme.isLight
@@ -114,14 +153,14 @@ export function SlideWrapper({
       <div className="mesh-grain pointer-events-none absolute inset-0" aria-hidden="true" />
       <SlideMotifLayer motif={theme.motif} accent={theme.accent} isLight={theme.isLight} />
 
-      <div className="relative z-10 space-y-3.5">
+      <div className="relative z-10 space-y-2.5 shrink-0">
         {progressHeader}
 
         {(eyebrow || chapter) && (
           <div className="flex items-center justify-between gap-2 pt-0.5">
             {eyebrow ? (
               <div
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] font-semibold backdrop-blur-md"
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] font-semibold backdrop-blur-md"
                 style={pillStyle}
               >
                 <span style={{ color: theme.accent }}>{eyebrowIcon}</span>
@@ -131,7 +170,7 @@ export function SlideWrapper({
               <span />
             )}
             {chapter && (
-              <span className={`text-[11px] font-mono uppercase tracking-widest tabular-nums ${chapterClass}`}>
+              <span className={`text-[10px] font-mono uppercase tracking-widest tabular-nums ${chapterClass}`}>
                 {chapter}
               </span>
             )}
@@ -139,8 +178,58 @@ export function SlideWrapper({
         )}
       </div>
 
-      {/* Main slide body */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center py-4">{children}</div>
+      {/* Main slide body: pre-insight teaser beat -> animated insight reveal */}
+      <div
+        className={`relative z-10 flex-1 flex flex-col justify-center py-2 ${
+          autoHeight ? "" : "overflow-hidden"
+        }`}
+      >
+        {!revealed ? (
+          <div className="w-full flex flex-col items-center justify-center text-center px-3 space-y-3 animate-teaser-in">
+            <h2
+              className={`font-display text-3xl sm:text-4xl font-black tracking-tight leading-[1.05] ${
+                theme.isLight ? "text-[#09090B]" : "text-white"
+              }`}
+            >
+              {teaser}
+            </h2>
+            {teaserSub && (
+              <p
+                className={`text-xs sm:text-sm font-mono ${
+                  theme.isLight ? "text-zinc-600" : "text-white/75"
+                }`}
+              >
+                {teaserSub}
+              </p>
+            )}
+            <div
+              className={`w-28 h-1.5 rounded-full overflow-hidden ${
+                theme.isLight ? "bg-black/10" : "bg-white/15"
+              }`}
+            >
+              <div
+                className="h-full w-1/2 rounded-full animate-shimmer-bar"
+                style={{ backgroundColor: theme.accent }}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="w-full animate-insight-in">{children}</div>
+        )}
+      </div>
+
+      {nextAccent && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-2 -right-2 h-9 w-9 rounded-xl rotate-12 opacity-75"
+          style={{
+            backgroundColor: nextAccent,
+            boxShadow: theme.isLight
+              ? "-2px -2px 0 rgba(9, 9, 11, 0.25)"
+              : "-2px -2px 0 rgba(255, 255, 255, 0.22)",
+          }}
+        />
+      )}
     </section>
   )
 }

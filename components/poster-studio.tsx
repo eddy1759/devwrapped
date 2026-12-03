@@ -279,15 +279,15 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
       {/* Downloadable Collectible Summary Card */}
       <div
         ref={cardRef}
-        className="w-full max-w-sm rounded-[26px] transition-all"
+        className="w-full max-w-sm rounded-[24px] transition-all"
         style={{
           padding: isPrism ? "1.5px" : "0px",
           background: isPrism ? palette.prismBorder : "transparent",
         }}
       >
         <div
-          className={`w-full rounded-[25px] p-5 flex flex-col justify-between relative overflow-hidden ${
-            aspect === "story" ? "min-h-[500px]" : "min-h-[410px]"
+          className={`w-full rounded-[23px] p-4 flex flex-col justify-between relative overflow-hidden ${
+            aspect === "story" ? "min-h-[430px]" : "min-h-[340px]"
           }`}
           style={{
             background: isGallery
@@ -305,12 +305,12 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-3 relative z-10">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src={proxiedAvatar}
                 alt={user.login}
                 crossOrigin="anonymous"
-                className="h-11 w-11 rounded-full object-cover shrink-0"
+                className="h-10 w-10 rounded-full object-cover shrink-0"
                 style={{ border: `2px solid ${cardAccent}` }}
               />
               <div className="min-w-0">
@@ -324,7 +324,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             </div>
 
             <span
-              className="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full font-bold shrink-0"
+              className="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold shrink-0"
               style={{
                 backgroundColor: isGallery ? "#09090B" : palette.pillBg,
                 color: isGallery ? "#34D399" : palette.pillText,
@@ -335,7 +335,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           </div>
 
           {/* Hero Contributions & Archetype */}
-          <div className="py-3 space-y-1 relative z-10">
+          <div className="py-2 space-y-0.5 relative z-10">
             <div className="flex items-baseline justify-between">
               <span
                 className="text-[10px] font-mono uppercase tracking-[0.2em]"
@@ -348,7 +348,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               </span>
             </div>
             <p
-              className="font-display text-5xl font-black tracking-tight tabular-nums leading-none"
+              className="font-display text-4xl font-black tracking-tight tabular-nums leading-none"
               style={{ color: textColor }}
             >
               {stats.totalContributions.toLocaleString()}
@@ -359,21 +359,21 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           </div>
 
           {/* 2x2 Key Telemetry */}
-          <div className="grid grid-cols-2 gap-2.5 relative z-10">
-            <div className="rounded-2xl p-3" style={{ background: surfaceBg, border: surfaceBorder }}>
+          <div className="grid grid-cols-2 gap-2 relative z-10">
+            <div className="rounded-xl p-2.5" style={{ background: surfaceBg, border: surfaceBorder }}>
               <p className="text-[9px] font-mono uppercase tracking-wider" style={{ color: mutedColor }}>
                 Longest Streak
               </p>
-              <p className="font-display text-lg font-black tabular-nums mt-0.5" style={{ color: textColor }}>
+              <p className="font-display text-base font-black tabular-nums mt-0.5" style={{ color: textColor }}>
                 {stats.longestStreak} days
               </p>
             </div>
 
-            <div className="rounded-2xl p-3" style={{ background: surfaceBg, border: surfaceBorder }}>
+            <div className="rounded-xl p-2.5" style={{ background: surfaceBg, border: surfaceBorder }}>
               <p className="text-[9px] font-mono uppercase tracking-wider" style={{ color: mutedColor }}>
                 Active Days
               </p>
-              <p className="font-display text-lg font-black tabular-nums mt-0.5" style={{ color: textColor }}>
+              <p className="font-display text-base font-black tabular-nums mt-0.5" style={{ color: textColor }}>
                 {stats.activeDays}{" "}
                 <span className="text-xs font-sans font-normal" style={{ color: mutedColor }}>
                   ({stats.activeRate}%)
@@ -381,7 +381,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl p-3" style={{ background: surfaceBg, border: surfaceBorder }}>
+            <div className="rounded-xl p-2.5" style={{ background: surfaceBg, border: surfaceBorder }}>
               <p className="text-[9px] font-mono uppercase tracking-wider" style={{ color: mutedColor }}>
                 Best Month
               </p>
@@ -390,7 +390,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl p-3" style={{ background: surfaceBg, border: surfaceBorder }}>
+            <div className="rounded-xl p-2.5" style={{ background: surfaceBg, border: surfaceBorder }}>
               <p className="text-[9px] font-mono uppercase tracking-wider" style={{ color: mutedColor }}>
                 Peak Weekday
               </p>
@@ -402,8 +402,8 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
 
           {/* Top Languages Strip */}
           {stats.topLanguages.length > 0 && (
-            <div className="space-y-1.5 pt-3 relative z-10">
-              <div className="h-2 w-full rounded-full overflow-hidden flex gap-[2px]">
+            <div className="space-y-1 pt-2 relative z-10">
+              <div className="h-1.5 w-full rounded-full overflow-hidden flex gap-[2px]">
                 {stats.topLanguages.map((lang) => (
                   <div
                     key={lang.name}
@@ -415,14 +415,14 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
                   />
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] font-mono">
                 {stats.topLanguages.slice(0, 3).map((lang) => (
                   <span key={lang.name} className="inline-flex items-center gap-1" style={{ color: mutedColor }}>
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: lang.color }}
                     />
-                    {lang.name} {lang.percentage}%
+                    {lang.name} {lang.percentage < 1 ? "<1%" : `${lang.percentage}%`}
                   </span>
                 ))}
               </div>
@@ -430,18 +430,25 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           )}
 
           {/* Compact Heatmap */}
-          <div className="rounded-2xl p-2.5 mt-3 relative z-10" style={{ background: surfaceBg, border: surfaceBorder }}>
+          <div
+            className="rounded-xl p-2 mt-2 relative z-10"
+            style={{
+              background: isGallery ? "rgba(255, 255, 255, 0.85)" : "rgba(13, 17, 23, 0.72)",
+              border: surfaceBorder,
+            }}
+          >
             <ContributionHeatmap
               days={stats.contributionCalendar}
               year={stats.year}
               variant="compact"
               theme={(isGallery ? "gallery" : blend) as PosterTheme}
+              isLight={isGallery}
             />
           </div>
 
           {/* Colophon Footer */}
           <div
-            className="pt-3 mt-3 flex items-center justify-between text-[10px] font-mono relative z-10"
+            className="pt-2 mt-2 flex items-center justify-between text-[10px] font-mono relative z-10"
             style={{
               borderTop: isGallery ? "1px solid rgba(9,9,11,0.1)" : "1px solid rgba(255,255,255,0.14)",
               color: mutedColor,
@@ -462,10 +469,10 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             type="button"
             onClick={handleDownload}
             disabled={isDownloading}
-            className="h-11 rounded-full font-bold text-xs cursor-pointer border-0 shadow-lg"
+            className="h-9 rounded-full font-bold text-xs cursor-pointer border-0 shadow-lg"
             style={{ background: palette.swatchGradient, color: "#FFFFFF" }}
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             <span>{isDownloading ? "Rendering..." : "Save Image"}</span>
           </Button>
 
@@ -473,9 +480,9 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             type="button"
             variant="outline"
             onClick={handleCopyLink}
-            className="h-11 rounded-full border-white/20 bg-white/[0.08] hover:bg-white/[0.16] hover:text-white text-white text-xs cursor-pointer"
+            className="h-9 rounded-full border-white/20 bg-white/[0.08] hover:bg-white/[0.16] hover:text-white text-white text-xs cursor-pointer"
           >
-            {isCopied ? <Check className="h-4 w-4 text-emerald-300" /> : <Link2 className="h-4 w-4" />}
+            {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Link2 className="h-3.5 w-3.5" />}
             <span>{isCopied ? "Link Copied" : "Copy Link"}</span>
           </Button>
         </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react"
 import { AmbientBackdrop } from "@/components/ambient-backdrop"
+import { LoadingStoryCard } from "@/components/loading-story-card"
 import { LoginScreen } from "@/components/login-screen"
 import { OverviewDashboard } from "@/components/overview-dashboard"
 import { SlideNavigation, StoryProgressBar } from "@/components/slide-navigation"
@@ -23,6 +24,7 @@ import { SLIDE_THEMES } from "@/lib/slide-themes"
 import type { GitHubStats, GitHubUser } from "@/lib/types"
 
 const TOTAL_SLIDES = 10
+const SLIDE_DURATION_MS = 6000
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_state: "GitHub sign-in state verification failed. Please try again.",
@@ -49,7 +51,9 @@ export default function DevWrappedPage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("story")
   const [currentSlide, setCurrentSlide] = useState(0)
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false)
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const [slideProgress, setSlideProgress] = useState(0)
+  const [isHolding, setIsHolding] = useState(false)
   const [isYoyOpen, setIsYoyOpen] = useState(false)
 
   const [tone, setTone] = useState<SummaryTone>("roast")
@@ -57,6 +61,20 @@ export default function DevWrappedPage() {
   const [isAiLoading, setIsAiLoading] = useState(false)
 
   const touchStartX = useRef<number | null>(null)
+  const elapsedRef = useRef(0)
+
+  const jumpToSlide = useCallback((updater: number | ((prev: number) => number)) => {
+    elapsedRef.current = 0
+    setSlideProgress(0)
+    setCurrentSlide((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater
+      const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, next))
+      if (clamped >= TOTAL_SLIDES - 1) {
+        setIsAutoPlaying(false)
+      }
+      return clamped
+    })
+  }, [])
 
   const syncUrlParams = useCallback((username: string | null, year: number) => {
     if (typeof window === "undefined") return
@@ -138,6 +156,9 @@ export default function DevWrappedPage() {
       }
 
       setSelectedYear(initialYear)
+      if (queryUser) {
+        setActiveQueryUsername(queryUser)
+      }
 
       try {
         const sessionRes = await fetch("/api/auth/session")
@@ -198,45 +219,84 @@ export default function DevWrappedPage() {
       if (tag === "INPUT" || tag === "TEXTAREA") return
 
       if (e.key === "ArrowRight") {
-        setIsAutoPlaying(false)
-        setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
+        jumpToSlide((prev) => prev + 1)
       } else if (e.key === "ArrowLeft") {
-        setIsAutoPlaying(false)
-        setCurrentSlide((prev) => Math.max(0, prev - 1))
+        jumpToSlide((prev) => prev - 1)
       } else if (e.key === " ") {
         e.preventDefault()
-        setIsAutoPlaying((prev) => !prev)
+        setIsAutoPlaying((prev) => {
+          if (!prev && currentSlide >= TOTAL_SLIDES - 1) {
+            elapsedRef.current = 0
+            setSlideProgress(0)
+            setCurrentSlide(0)
+          }
+          return !prev
+        })
       }
     }
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [stats, viewMode])
+  }, [stats, viewMode, currentSlide, jumpToSlide])
 
   useEffect(() => {
-    if (!isAutoPlaying || viewMode !== "story" || !stats) return
-    if (currentSlide >= TOTAL_SLIDES - 1) {
-      setIsAutoPlaying(false)
+    elapsedRef.current = 0
+    setSlideProgress(0)
+  }, [currentSlide])
+
+  useEffect(() => {
+    if (!isAutoPlaying || isHolding || isYoyOpen || viewMode !== "story" || !stats) {
       return
     }
-    const timer = setTimeout(() => {
-      setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
-    }, 6500)
-    return () => clearTimeout(timer)
-  }, [isAutoPlaying, viewMode, currentSlide, stats])
+    if (currentSlide >= TOTAL_SLIDES - 1) {
+      setIsAutoPlaying(false)
+      setSlideProgress(1)
+      return
+    }
+
+    let rafId = 0
+    let lastTs = performance.now()
+
+    const tick = (now: number) => {
+      const dt = Math.min(100, now - lastTs)
+      lastTs = now
+      elapsedRef.current += dt
+      const nextProgress = Math.min(1, elapsedRef.current / SLIDE_DURATION_MS)
+      setSlideProgress(nextProgress)
+
+      if (nextProgress >= 1) {
+        elapsedRef.current = 0
+        setSlideProgress(0)
+        setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
+        return
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [isAutoPlaying, isHolding, isYoyOpen, viewMode, currentSlide, stats])
 
   const handleLookup = (username: string, year: number) => {
     setLandingError(null)
+    setActiveQueryUsername(username)
+    elapsedRef.current = 0
+    setSlideProgress(0)
+    setIsHolding(false)
     setCurrentSlide(0)
-    setIsAutoPlaying(false)
+    setIsAutoPlaying(true)
     setSelectedYear(year)
     fetchWrappedData({ username, year })
   }
 
   const handleYearChange = (year: number) => {
     setSelectedYear(year)
+    elapsedRef.current = 0
+    setSlideProgress(0)
+    setIsHolding(false)
     setCurrentSlide(0)
-    setIsAutoPlaying(false)
+    setIsAutoPlaying(true)
     const target =
       sessionUser && activeQueryUsername?.toLowerCase() === sessionUser.login.toLowerCase()
         ? null
@@ -257,6 +317,9 @@ export default function DevWrappedPage() {
     setStats(null)
     setStatsError(null)
     setAiSummary("")
+    elapsedRef.current = 0
+    setSlideProgress(0)
+    setIsHolding(false)
     setCurrentSlide(0)
     setIsAutoPlaying(false)
     syncUrlParams(null, currentYear)
@@ -269,18 +332,28 @@ export default function DevWrappedPage() {
   }
 
   const activeTheme = SLIDE_THEMES[currentSlide] || SLIDE_THEMES[0]
+  const nextAccent =
+    currentSlide < TOTAL_SLIDES - 1 ? SLIDE_THEMES[currentSlide + 1]?.primaryGlow : undefined
 
   const progressHeader = (
     <StoryProgressBar
       currentSlide={currentSlide}
       totalSlides={TOTAL_SLIDES}
       isAutoPlaying={isAutoPlaying}
+      progress={slideProgress}
+      isPausedByHold={isHolding}
       isLight={activeTheme.isLight}
-      onToggleAutoPlay={() => setIsAutoPlaying((prev) => !prev)}
-      onSelectSlide={(idx) => {
-        setIsAutoPlaying(false)
-        setCurrentSlide(idx)
+      onToggleAutoPlay={() => {
+        setIsAutoPlaying((prev) => {
+          if (!prev && currentSlide >= TOTAL_SLIDES - 1) {
+            elapsedRef.current = 0
+            setSlideProgress(0)
+            setCurrentSlide(0)
+          }
+          return !prev
+        })
       }}
+      onSelectSlide={(idx) => jumpToSlide(idx)}
     />
   )
 
@@ -294,25 +367,71 @@ export default function DevWrappedPage() {
             stats={stats}
             theme={activeTheme}
             progressHeader={progressHeader}
+            nextAccent={nextAccent}
           />
         )
       case 1:
-        return <VelocitySlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+        return (
+          <VelocitySlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
+        )
       case 2:
-        return <ConsistencySlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+        return (
+          <ConsistencySlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
+        )
       case 3:
-        return <TopLanguageSlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+        return (
+          <TopLanguageSlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
+        )
       case 4:
         return (
-          <TopFrameworkSlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+          <TopFrameworkSlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
         )
       case 5:
-        return <TopReposSlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+        return (
+          <TopReposSlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
+        )
       case 6:
-        return <PeakHoursSlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+        return (
+          <PeakHoursSlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
+        )
       case 7:
         return (
-          <CommitMessagesSlide stats={stats} theme={activeTheme} progressHeader={progressHeader} />
+          <CommitMessagesSlide
+            stats={stats}
+            theme={activeTheme}
+            progressHeader={progressHeader}
+            nextAccent={nextAccent}
+          />
         )
       case 8:
         return (
@@ -323,6 +442,7 @@ export default function DevWrappedPage() {
             isLoading={isAiLoading}
             theme={activeTheme}
             progressHeader={progressHeader}
+            nextAccent={nextAccent}
             onToneChange={setTone}
             onRegenerate={() => fetchAiSummary(stats, tone)}
           />
@@ -346,25 +466,11 @@ export default function DevWrappedPage() {
     return (
       <main className="relative min-h-screen bg-background overflow-hidden">
         <AmbientBackdrop />
-        <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-          <div className="wrapped-glass rounded-3xl p-8 max-w-sm w-full text-center space-y-5 animate-atelier-in">
-            <div className="h-12 w-12 rounded-2xl bg-[#1ED760]/15 border border-[#1ED760]/35 flex items-center justify-center mx-auto">
-              <div className="h-5 w-5 border-2 border-[#1ED760] border-t-transparent rounded-full animate-spin" />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-lg font-bold text-white">
-                {isInitializing
-                  ? "Preparing DevWrapped..."
-                  : `Unwrapping ${selectedYear}...`}
-              </p>
-              <p className="text-xs font-mono text-white/65">
-                {isInitializing
-                  ? "Checking session & workspace"
-                  : "Fetching contribution matrix, languages & commit craft"}
-              </p>
-            </div>
-          </div>
-        </div>
+        <LoadingStoryCard
+          username={activeQueryUsername}
+          year={selectedYear}
+          isInitializing={isInitializing}
+        />
       </main>
     )
   }
@@ -451,7 +557,10 @@ export default function DevWrappedPage() {
           isRefreshing={isRefreshing}
           onViewModeChange={(mode) => {
             setViewMode(mode)
-            setIsAutoPlaying(false)
+            if (mode === "overview") {
+              setIsAutoPlaying(false)
+              setIsHolding(false)
+            }
           }}
           onYearChange={handleYearChange}
           onOpenYoy={() => setIsYoyOpen(true)}
@@ -461,39 +570,45 @@ export default function DevWrappedPage() {
         />
 
         {viewMode === "story" ? (
-          <div className="flex-1 flex flex-col items-center justify-center px-4 py-3">
-            <div className="w-full max-w-[620px] flex items-center justify-center gap-4">
+          <div className="flex-1 flex flex-col items-center justify-center px-4 py-2">
+            <div className="w-full max-w-[580px] flex items-center justify-center gap-3">
               {/* Desktop flanking Previous button */}
               <button
                 type="button"
-                onClick={() => {
-                  setIsAutoPlaying(false)
-                  setCurrentSlide((prev) => Math.max(0, prev - 1))
-                }}
+                onClick={() => jumpToSlide((prev) => prev - 1)}
                 disabled={currentSlide === 0}
                 aria-label="Previous slide"
-                className="hidden lg:flex h-11 w-11 rounded-full border border-white/15 bg-white/[0.07] hover:bg-white/[0.16] text-white items-center justify-center transition-colors disabled:opacity-25 cursor-pointer shrink-0"
+                className="hidden lg:flex h-10 w-10 rounded-full border border-white/15 bg-white/[0.07] hover:bg-white/[0.16] text-white items-center justify-center transition-colors disabled:opacity-25 cursor-pointer shrink-0"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
 
               <div
                 key={currentSlide}
-                className="w-full max-w-[480px]"
+                className="w-full max-w-[440px]"
+                onPointerDown={(e) => {
+                  if (e.pointerType === "mouse" && e.button !== 0) return
+                  const target = e.target as HTMLElement | null
+                  if (target?.closest("button, a, input, select, textarea")) return
+                  setIsHolding(true)
+                }}
+                onPointerUp={() => setIsHolding(false)}
+                onPointerCancel={() => setIsHolding(false)}
+                onPointerLeave={() => setIsHolding(false)}
                 onTouchStart={(e) => {
                   touchStartX.current = e.changedTouches[0]?.clientX ?? null
                 }}
                 onTouchEnd={(e) => {
+                  setIsHolding(false)
                   if (touchStartX.current === null) return
                   const endX = e.changedTouches[0]?.clientX ?? touchStartX.current
                   const delta = endX - touchStartX.current
                   touchStartX.current = null
                   if (Math.abs(delta) < 48) return
-                  setIsAutoPlaying(false)
                   if (delta < 0) {
-                    setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
+                    jumpToSlide((prev) => prev + 1)
                   } else {
-                    setCurrentSlide((prev) => Math.max(0, prev - 1))
+                    jumpToSlide((prev) => prev - 1)
                   }
                 }}
               >
@@ -503,13 +618,10 @@ export default function DevWrappedPage() {
               {/* Desktop flanking Next button */}
               <button
                 type="button"
-                onClick={() => {
-                  setIsAutoPlaying(false)
-                  setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
-                }}
+                onClick={() => jumpToSlide((prev) => prev + 1)}
                 disabled={currentSlide === TOTAL_SLIDES - 1}
                 aria-label="Next slide"
-                className="hidden lg:flex h-11 w-11 rounded-full border border-white/15 bg-white/[0.07] hover:bg-white/[0.16] text-white items-center justify-center transition-colors disabled:opacity-25 cursor-pointer shrink-0"
+                className="hidden lg:flex h-10 w-10 rounded-full border border-white/15 bg-white/[0.07] hover:bg-white/[0.16] text-white items-center justify-center transition-colors disabled:opacity-25 cursor-pointer shrink-0"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -518,14 +630,8 @@ export default function DevWrappedPage() {
             <SlideNavigation
               currentSlide={currentSlide}
               totalSlides={TOTAL_SLIDES}
-              onNext={() => {
-                setIsAutoPlaying(false)
-                setCurrentSlide((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1))
-              }}
-              onPrev={() => {
-                setIsAutoPlaying(false)
-                setCurrentSlide((prev) => Math.max(0, prev - 1))
-              }}
+              onNext={() => jumpToSlide((prev) => prev + 1)}
+              onPrev={() => jumpToSlide((prev) => prev - 1)}
             />
           </div>
         ) : (
