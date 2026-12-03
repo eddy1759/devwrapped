@@ -36,21 +36,17 @@ export function IntroSlide({
       teaserSub={`@${user.login} · ${stats.year} edition`}
       nextAccent={nextAccent}
     >
-      <div className="flex flex-col items-center text-center justify-between space-y-3">
-        <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/75">
+      <div className="flex flex-col items-center text-center justify-between space-y-3 text-white">
+        <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/80 font-semibold">
           Your {stats.year} in Code
         </p>
 
-        {/* Avatar with multi-stop aurora ring */}
+        {/* Avatar with Chrome Yellow & Cyan ring */}
         <div className="relative">
           <div
-            className="absolute -inset-2.5 rounded-full blur-xl opacity-55"
-            style={{ background: "linear-gradient(135deg, #7C3AED 0%, #06B6D4 50%, #10B981 100%)" }}
-          />
-          <div
-            className="relative h-20 w-20 rounded-full p-[3px]"
+            className="relative h-20 w-20 rounded-full p-[3px] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             style={{
-              background: "linear-gradient(135deg, #34D399 0%, #22D3EE 50%, #A855F7 100%)",
+              background: "linear-gradient(135deg, #FFD400 0%, #00D2FF 100%)",
             }}
           >
             <Image
@@ -58,20 +54,14 @@ export function IntroSlide({
               alt={user.login}
               width={80}
               height={80}
-              className="h-full w-full rounded-full object-cover bg-[#070B1E]"
+              className="h-full w-full rounded-full object-cover bg-[#0E1A4A]"
             />
           </div>
         </div>
 
         {/* Name & Handle */}
         <div className="space-y-1.5 max-w-sm">
-          <div
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[10px] font-mono font-bold tracking-wide shadow-lg"
-            style={{
-              background: "linear-gradient(90deg, #34D399 0%, #22D3EE 100%)",
-              color: "#041610",
-            }}
-          >
+          <div className="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[10px] font-mono font-bold tracking-wide shadow-lg bg-[#FFD400] text-[#0B0C0E]">
             <Award className="h-3 w-3" />
             <span>
               {stats.archetype.percentileLabel} · {stats.archetype.rankLabel}
@@ -82,28 +72,26 @@ export function IntroSlide({
             {user.name || user.login}
           </h1>
 
-          <p className="text-xs font-mono text-emerald-300">
+          <p className="text-xs font-mono text-[#FFD400] font-semibold">
             @{user.login}
-            {joinedYear ? <span className="text-white/65"> · Since {joinedYear}</span> : null}
+            {joinedYear ? <span className="text-white/75 font-normal"> · Since {joinedYear}</span> : null}
           </p>
 
           {user.bio && (
-            <p className="text-xs text-white/80 leading-snug line-clamp-2 pt-0.5">
-              {user.bio}
-            </p>
+            <p className="text-xs text-white/85 leading-snug line-clamp-2 pt-0.5">{user.bio}</p>
           )}
         </div>
 
         {/* Archetype Teaser */}
-        <p className="text-xl font-serif italic text-white/95 leading-tight">
+        <p className="text-xl font-serif italic text-white leading-tight">
           &ldquo;{stats.archetype.title}&rdquo;
         </p>
 
-        {/* 3 Frosted Liquid Glass KPI Pills */}
+        {/* 3 Pop Dark KPI Pills */}
         <div className="grid grid-cols-3 gap-2 w-full pt-0.5">
-          <div className="liquid-tile rounded-xl p-2.5 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-white/75">
-              <FolderGit2 className="h-3 w-3 text-emerald-300" />
+          <div className="pop-tile-dark rounded-xl p-2.5 text-center space-y-0.5">
+            <div className="flex items-center justify-center gap-1 text-white/80">
+              <FolderGit2 className="h-3 w-3 text-[#FFD400]" />
               <span className="text-[10px] font-mono uppercase tracking-wider">Repos</span>
             </div>
             <p className="font-display text-xl font-black text-white">
@@ -111,9 +99,9 @@ export function IntroSlide({
             </p>
           </div>
 
-          <div className="liquid-tile rounded-xl p-2.5 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-white/75">
-              <Users className="h-3 w-3 text-cyan-300" />
+          <div className="pop-tile-dark rounded-xl p-2.5 text-center space-y-0.5">
+            <div className="flex items-center justify-center gap-1 text-white/80">
+              <Users className="h-3 w-3 text-[#00D2FF]" />
               <span className="text-[10px] font-mono uppercase tracking-wider">Followers</span>
             </div>
             <p className="font-display text-xl font-black text-white">
@@ -121,9 +109,9 @@ export function IntroSlide({
             </p>
           </div>
 
-          <div className="liquid-tile rounded-xl p-2.5 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-white/75">
-              <CalendarDays className="h-3 w-3 text-violet-300" />
+          <div className="pop-tile-dark rounded-xl p-2.5 text-center space-y-0.5">
+            <div className="flex items-center justify-center gap-1 text-white/80">
+              <CalendarDays className="h-3 w-3 text-[#B8F527]" />
               <span className="text-[10px] font-mono uppercase tracking-wider">Active</span>
             </div>
             <p className="font-display text-xl font-black text-white">
