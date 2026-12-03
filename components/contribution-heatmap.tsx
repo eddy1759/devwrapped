@@ -27,51 +27,31 @@ interface ContributionHeatmapProps {
   isLight?: boolean
 }
 
-const PALETTES: Record<string, [string, string, string, string, string]> = {
-  iridescent: [
-    "rgba(255, 255, 255, 0.08)",
-    "rgba(16, 185, 129, 0.30)",
-    "rgba(6, 182, 212, 0.56)",
-    "rgba(56, 189, 248, 0.82)",
-    "#34D399",
-  ],
-  solaris: [
-    "rgba(255, 255, 255, 0.08)",
-    "rgba(225, 29, 72, 0.34)",
-    "rgba(249, 115, 22, 0.58)",
-    "rgba(251, 146, 60, 0.84)",
-    "#FBBF24",
-  ],
-  hyperion: [
-    "rgba(255, 255, 255, 0.08)",
-    "rgba(59, 130, 246, 0.34)",
-    "rgba(139, 92, 246, 0.58)",
-    "rgba(217, 70, 239, 0.82)",
-    "#F472B6",
-  ],
-  botanical: [
-    "rgba(255, 255, 255, 0.08)",
-    "rgba(20, 184, 166, 0.32)",
-    "rgba(34, 197, 94, 0.56)",
-    "rgba(74, 222, 128, 0.82)",
-    "#86EFAC",
-  ],
-  noir: [
-    "rgba(255, 255, 255, 0.07)",
-    "rgba(190, 24, 93, 0.34)",
-    "rgba(249, 115, 22, 0.60)",
-    "rgba(251, 191, 36, 0.84)",
-    "#FDE68A",
-  ],
-  gallery: ["#E4DFD4", "#A7F3D0", "#34D399", "#059669", "#09090B"],
+const GITHUB_DARK_PALETTE: [string, string, string, string, string] = [
+  "#161B22",
+  "#0E4429",
+  "#006D32",
+  "#26A641",
+  "#39D353",
+]
+
+const GITHUB_LIGHT_PALETTE: [string, string, string, string, string] = [
+  "#EBEDF0",
+  "#9BE9A8",
+  "#40C463",
+  "#30A14E",
+  "#216E39",
+]
+
+function isLightPaletteTheme(theme: PosterTheme, isLight: boolean): boolean {
+  return isLight || theme === "gallery" || theme === "cream" || theme === "alabaster"
 }
 
-function resolvePalette(theme: PosterTheme): [string, string, string, string, string] {
-  if (theme in PALETTES) return PALETTES[theme]
-  if (theme === "sunset" || theme === "coral") return PALETTES.solaris
-  if (theme === "berry") return PALETTES.hyperion
-  if (theme === "cream" || theme === "alabaster") return PALETTES.gallery
-  return PALETTES.iridescent
+function resolvePalette(
+  theme: PosterTheme,
+  isLight: boolean,
+): [string, string, string, string, string] {
+  return isLightPaletteTheme(theme, isLight) ? GITHUB_LIGHT_PALETTE : GITHUB_DARK_PALETTE
 }
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -95,7 +75,11 @@ export function ContributionHeatmap({
   isLight = false,
 }: ContributionHeatmapProps) {
   const [hovered, setHovered] = useState<ContributionDay | null>(null)
-  const palette = resolvePalette(theme)
+  const useLightPalette = isLightPaletteTheme(theme, isLight)
+  const palette = resolvePalette(theme, isLight)
+  const cellOutline = useLightPalette
+    ? "inset 0 0 0 1px rgba(27, 31, 35, 0.06)"
+    : "inset 0 0 0 1px rgba(255, 255, 255, 0.05)"
 
   const { weeks, monthLabels } = useMemo(() => {
     const normalized: ContributionDay[] =
@@ -152,6 +136,7 @@ export function ContributionHeatmap({
                   className="aspect-square w-full rounded-[1.5px]"
                   style={{
                     backgroundColor: day ? palette[day.level] : "transparent",
+                    boxShadow: day ? cellOutline : undefined,
                   }}
                 />
               ))}
@@ -178,61 +163,60 @@ export function ContributionHeatmap({
             <span
               key={idx}
               className="h-2.5 w-2.5 rounded-[2px]"
-              style={{ backgroundColor: color }}
+              style={{ backgroundColor: color, boxShadow: cellOutline }}
             />
           ))}
           <span className="text-[10px]">More</span>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1">
-        <div className="min-w-[400px] space-y-1">
-          <div
-            className={`grid text-[10px] font-mono ${labelTone}`}
-            style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
-          >
-            {weeks.map((_, idx) => {
-              const found = monthLabels.find((m) => m.colIndex === idx)
-              return (
-                <div key={idx} className="overflow-visible whitespace-nowrap">
-                  {found ? found.label : ""}
-                </div>
-              )
-            })}
-          </div>
-
-          <div
-            className="grid gap-[2.5px]"
-            style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
-            onMouseLeave={() => setHovered(null)}
-          >
-            {weeks.map((week, wIdx) => (
-              <div key={wIdx} className="grid grid-rows-7 gap-[2.5px]">
-                {week.map((day, dIdx) => (
-                  <button
-                    key={dIdx}
-                    type="button"
-                    disabled={!day}
-                    onMouseEnter={() => day && setHovered(day)}
-                    onFocus={() => day && setHovered(day)}
-                    aria-label={
-                      day
-                        ? `${formatFriendlyDate(day.date)}: ${day.count} contributions`
-                        : undefined
-                    }
-                    className={`aspect-square w-full rounded-[2px] transition-transform duration-150 ${
-                      day
-                        ? "cursor-pointer hover:scale-125 focus:outline-none focus:ring-1 focus:ring-white"
-                        : "cursor-default"
-                    }`}
-                    style={{
-                      backgroundColor: day ? palette[day.level] : "transparent",
-                    }}
-                  />
-                ))}
+      <div className="w-full space-y-1">
+        <div
+          className={`grid text-[9px] font-mono ${labelTone}`}
+          style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+        >
+          {weeks.map((_, idx) => {
+            const found = monthLabels.find((m) => m.colIndex === idx)
+            return (
+              <div key={idx} className="overflow-visible whitespace-nowrap">
+                {found ? found.label : ""}
               </div>
-            ))}
-          </div>
+            )
+          })}
+        </div>
+
+        <div
+          className="grid gap-[1.5px]"
+          style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+          onMouseLeave={() => setHovered(null)}
+        >
+          {weeks.map((week, wIdx) => (
+            <div key={wIdx} className="grid grid-rows-7 gap-[1.5px]">
+              {week.map((day, dIdx) => (
+                <button
+                  key={dIdx}
+                  type="button"
+                  disabled={!day}
+                  onMouseEnter={() => day && setHovered(day)}
+                  onFocus={() => day && setHovered(day)}
+                  aria-label={
+                    day
+                      ? `${formatFriendlyDate(day.date)}: ${day.count} contributions`
+                      : undefined
+                  }
+                  className={`aspect-square w-full rounded-[2px] transition-transform duration-150 ${
+                    day
+                      ? "cursor-pointer hover:scale-125 focus:outline-none focus:ring-1 focus:ring-white"
+                      : "cursor-default"
+                  }`}
+                  style={{
+                    backgroundColor: day ? palette[day.level] : "transparent",
+                    boxShadow: day ? cellOutline : undefined,
+                  }}
+                />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>

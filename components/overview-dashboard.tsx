@@ -230,7 +230,7 @@ export function OverviewDashboard({
             </span>
           </div>
 
-          <div className="liquid-tile rounded-2xl p-4">
+          <div className="rounded-2xl p-4 bg-[#0D1117]/80 border border-white/15 backdrop-blur-md">
             <ContributionHeatmap
               days={stats.contributionCalendar}
               year={stats.year}
@@ -393,7 +393,7 @@ export function OverviewDashboard({
                   {lang.name}
                 </span>
                 <span className="font-mono font-bold text-white tabular-nums">
-                  {lang.percentage}%
+                  {lang.percentage < 1 ? "<1%" : `${lang.percentage}%`}
                 </span>
               </div>
             ))}

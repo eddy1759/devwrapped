@@ -19,6 +19,22 @@ interface SvgThemePalette {
   heat: [string, string, string, string, string]
 }
 
+const GITHUB_DARK_HEAT: [string, string, string, string, string] = [
+  "#161B22",
+  "#0E4429",
+  "#006D32",
+  "#26A641",
+  "#39D353",
+]
+
+const GITHUB_LIGHT_HEAT: [string, string, string, string, string] = [
+  "#EBEDF0",
+  "#9BE9A8",
+  "#40C463",
+  "#30A14E",
+  "#216E39",
+]
+
 const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
   iridescent: {
     gradStart: "#18123B",
@@ -32,7 +48,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#34D399",
     pillBg: "#34D399",
     pillText: "#041610",
-    heat: ["#131C33", "#115E59", "#0891B2", "#38BDF8", "#34D399"],
+    heat: GITHUB_DARK_HEAT,
   },
   solaris: {
     gradStart: "#241452",
@@ -46,7 +62,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#FB923C",
     pillBg: "#FB923C",
     pillText: "#1C0802",
-    heat: ["#261645", "#881337", "#EA580C", "#FB923C", "#FBBF24"],
+    heat: GITHUB_DARK_HEAT,
   },
   hyperion: {
     gradStart: "#151D4A",
@@ -60,7 +76,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#F472B6",
     pillBg: "#F472B6",
     pillText: "#1C0512",
-    heat: ["#1C1945", "#2563EB", "#7C3AED", "#D946EF", "#F472B6"],
+    heat: GITHUB_DARK_HEAT,
   },
   botanical: {
     gradStart: "#08243E",
@@ -74,7 +90,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#4ADE80",
     pillBg: "#4ADE80",
     pillText: "#04180B",
-    heat: ["#0D2A38", "#0F766E", "#16A34A", "#4ADE80", "#86EFAC"],
+    heat: GITHUB_DARK_HEAT,
   },
   noir: {
     gradStart: "#240E2B",
@@ -88,7 +104,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#FCD34D",
     pillBg: "#FCD34D",
     pillText: "#1E1102",
-    heat: ["#291529", "#9F1239", "#EA580C", "#F59E0B", "#FDE68A"],
+    heat: GITHUB_DARK_HEAT,
   },
   gallery: {
     gradStart: "#F3EFE6",
@@ -102,7 +118,7 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
     accent: "#059669",
     pillBg: "#09090B",
     pillText: "#34D399",
-    heat: ["#E4DFD4", "#A7F3D0", "#34D399", "#059669", "#09090B"],
+    heat: GITHUB_LIGHT_HEAT,
   },
 }
 
@@ -202,7 +218,9 @@ export async function GET(request: Request) {
     const langSegments = stats.topLanguages
       .map((l) => {
         const w = Math.max(12, Math.round((l.percentage / 100) * ribbonTotalW))
-        const seg = `<rect x="${ribbonX}" y="176" width="${Math.min(w, 772 - ribbonX)}" height="6" rx="3" fill="${escapeXml(l.color)}" />`
+        const segW = Math.max(0, Math.min(w, 772 - ribbonX))
+        if (segW <= 0) return ""
+        const seg = `<rect x="${ribbonX}" y="176" width="${segW}" height="6" rx="3" fill="${escapeXml(l.color)}" />`
         ribbonX += w + 3
         return seg
       })
