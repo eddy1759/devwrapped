@@ -71,13 +71,25 @@ export function TopBar({
 
         <div className="h-4 w-px bg-white/15 hidden sm:block" />
 
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-xs font-mono text-white backdrop-blur-md">
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-xs font-mono text-white backdrop-blur-md"
+          title={
+            isAuthenticated
+              ? "GitHub connected: public + private repos included"
+              : "Public profile only — connect GitHub to include private repos"
+          }
+        >
           {isAuthenticated ? (
             <Lock className="h-3 w-3 text-emerald-300" aria-label="Authenticated private + public scope" />
           ) : (
             <Globe className="h-3 w-3 text-cyan-300" aria-label="Public profile scope" />
           )}
           <span>@{username}</span>
+          {isAuthenticated && (
+            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300">
+              Private
+            </span>
+          )}
         </div>
       </div>
 

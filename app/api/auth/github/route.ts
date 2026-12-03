@@ -16,11 +16,13 @@ export async function GET(request: NextRequest) {
   const redirectUri =
     process.env.GITHUB_REDIRECT_URI || `${fallbackOrigin.replace(/\/$/, "")}/api/auth/callback/github`
 
+  const isHttps =
+    request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https"
   const state = randomBytes(16).toString("hex")
   const cookieStore = await cookies()
   cookieStore.set("github_oauth_state", state, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     sameSite: "lax",
     maxAge: 60 * 10,
     path: "/",

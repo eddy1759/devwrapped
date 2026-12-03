@@ -320,6 +320,81 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
   const startDate = `${year}-01-01`
   const endDate = `${year}-12-31`
 
+  const openedPrQuery = `author:${resolvedUser.login} type:pr created:${startDate}..${endDate}`
+  const mergedPrQuery = `author:${resolvedUser.login} type:pr is:merged merged:${startDate}..${endDate}`
+
+  const gqlSelection = `
+    contributionsCollection(from: $from, to: $to) {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalPullRequestReviewContributions
+      totalIssueContributions
+      restrictedContributionsCount
+      pullRequestContributions(first: 100) {
+        totalCount
+        nodes {
+          pullRequest {
+            merged
+            state
+          }
+        }
+      }
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            contributionCount
+            date
+            contributionLevel
+          }
+        }
+      }
+    }
+  `
+
+  const gqlQuery = isSelfAuth
+    ? `
+      query($from: DateTime!, $to: DateTime!, $openedPrQuery: String!, $mergedPrQuery: String!) {
+        viewer {
+          ${gqlSelection}
+        }
+        openedPrSearch: search(query: $openedPrQuery, type: ISSUE, first: 1) {
+          issueCount
+        }
+        mergedPrSearch: search(query: $mergedPrQuery, type: ISSUE, first: 1) {
+          issueCount
+        }
+      }
+    `
+    : `
+      query($login: String!, $from: DateTime!, $to: DateTime!, $openedPrQuery: String!, $mergedPrQuery: String!) {
+        user(login: $login) {
+          ${gqlSelection}
+        }
+        openedPrSearch: search(query: $openedPrQuery, type: ISSUE, first: 1) {
+          issueCount
+        }
+        mergedPrSearch: search(query: $mergedPrQuery, type: ISSUE, first: 1) {
+          issueCount
+        }
+      }
+    `
+
+  const gqlVariables = isSelfAuth
+    ? {
+        from: `${startDate}T00:00:00Z`,
+        to: `${endDate}T23:59:59Z`,
+        openedPrQuery,
+        mergedPrQuery,
+      }
+    : {
+        login: resolvedUser.login,
+        from: `${startDate}T00:00:00Z`,
+        to: `${endDate}T23:59:59Z`,
+        openedPrQuery,
+        mergedPrQuery,
+      }
+
   // 2. Fetch GraphQL (if token exists), Repos, Commits, PRs, Issues, and Public Events in parallel
   const graphqlPromise = apiToken
     ? fetch("https://api.github.com/graphql", {
@@ -330,34 +405,8 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
           "User-Agent": "DevWrapped/2.0",
         },
         body: JSON.stringify({
-          query: `
-            query($login: String!, $from: DateTime!, $to: DateTime!) {
-              user(login: $login) {
-                contributionsCollection(from: $from, to: $to) {
-                  totalCommitContributions
-                  totalPullRequestContributions
-                  totalPullRequestReviewContributions
-                  totalIssueContributions
-                  restrictedContributionsCount
-                  contributionCalendar {
-                    totalContributions
-                    weeks {
-                      contributionDays {
-                        contributionCount
-                        date
-                        contributionLevel
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          `,
-          variables: {
-            login: resolvedUser.login,
-            from: `${startDate}T00:00:00Z`,
-            to: `${endDate}T23:59:59Z`,
-          },
+          query: gqlQuery,
+          variables: gqlVariables,
         }),
         cache: "no-store",
       })
@@ -366,7 +415,7 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
     : Promise.resolve(null)
 
   const reposUrl = isSelfAuth
-    ? "https://api.github.com/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator"
+    ? "https://api.github.com/user/repos?per_page=100&sort=pushed&visibility=all&affiliation=owner,collaborator,organization_member"
     : `https://api.github.com/users/${encodeURIComponent(resolvedUser.login)}/repos?per_page=100&sort=pushed`
 
   const safeSoftFetch = async <T>(url: string, hdrs: Record<string, string>): Promise<T | null> => {
@@ -400,7 +449,7 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
         headers,
       ),
       safeSoftFetch<{ total_count?: number }>(
-        `https://api.github.com/search/issues?q=author:${encodeURIComponent(resolvedUser.login)}+type:pr+is:merged+created:${startDate}..${endDate}&per_page=1`,
+        `https://api.github.com/search/issues?q=author:${encodeURIComponent(resolvedUser.login)}+type:pr+is:merged+merged:${startDate}..${endDate}&per_page=1`,
         headers,
       ),
       safeSoftFetch<{ total_count?: number }>(
@@ -425,7 +474,10 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
   }
 
   // 3. Contribution calendar: prefer GraphQL, fallback to GitHub public contributions HTML fragment
-  const gqlCollection = gqlJson?.data?.user?.contributionsCollection
+  const gqlCollection =
+    (isSelfAuth
+      ? gqlJson?.data?.viewer?.contributionsCollection
+      : gqlJson?.data?.user?.contributionsCollection) ?? gqlJson?.data?.user?.contributionsCollection
   let calendarDays: ContributionDay[] = []
 
   if (gqlCollection?.contributionCalendar?.weeks) {
@@ -536,7 +588,6 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
       percentage: Math.round((bytes / totalBytes) * 100),
       color: getLanguageColor(name),
     }))
-    .filter((l) => l.percentage >= 1)
 
   const detectedStack = detectDeveloperStack(activeRepos, topLanguages, isJupyterSignificant)
 
@@ -625,9 +676,26 @@ export async function fetchWrappedForUser(options: FetchWrappedOptions): Promise
     calendarStats.totalContributions
   const privateContributions = gqlCollection?.restrictedContributionsCount ?? 0
 
-  const pullRequestsOpened =
-    gqlCollection?.totalPullRequestContributions ?? prsOpenedSearch?.total_count ?? 0
-  const pullRequestsMerged = prsMergedSearch?.total_count ?? 0
+  const gqlPrNodes = Array.isArray(gqlCollection?.pullRequestContributions?.nodes)
+    ? (gqlCollection.pullRequestContributions.nodes as Array<{
+        pullRequest?: { merged?: boolean }
+      } | null>)
+    : []
+  const gqlMergedFromNodes = gqlPrNodes.filter((n) => Boolean(n?.pullRequest?.merged)).length
+  const gqlOpenedPrSearchCount = Number(gqlJson?.data?.openedPrSearch?.issueCount ?? 0)
+  const gqlMergedPrSearchCount = Number(gqlJson?.data?.mergedPrSearch?.issueCount ?? 0)
+
+  const pullRequestsOpened = Math.max(
+    Number(gqlCollection?.totalPullRequestContributions ?? 0),
+    Number(gqlCollection?.pullRequestContributions?.totalCount ?? 0),
+    gqlOpenedPrSearchCount,
+    Number(prsOpenedSearch?.total_count ?? 0),
+  )
+  const pullRequestsMerged = Math.max(
+    gqlMergedFromNodes,
+    gqlMergedPrSearchCount,
+    Number(prsMergedSearch?.total_count ?? 0),
+  )
   const pullRequestReviews = gqlCollection?.totalPullRequestReviewContributions ?? 0
   const issuesCount = gqlCollection?.totalIssueContributions ?? issuesSearch?.total_count ?? 0
 

@@ -54,9 +54,12 @@ export async function GET(request: NextRequest) {
 
     const userData = await userResponse.json()
 
+    const isHttps =
+      request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https"
+
     cookieStore.set("github_token", tokenData.access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 7,
       path: "/",
@@ -80,7 +83,7 @@ export async function GET(request: NextRequest) {
       }),
       {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttps,
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 7,
         path: "/",
