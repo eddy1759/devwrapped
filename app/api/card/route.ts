@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { fetchWrappedForUser, GitHubApiError, USERNAME_RE } from "@/lib/github-service"
 import type { ContributionDay } from "@/lib/types"
 
-type CardTheme = "iridescent" | "solaris" | "hyperion" | "botanical" | "noir" | "gallery"
+type CardTheme = "cobalt" | "chrome" | "vermilion" | "lime" | "pink" | "gallery"
 
 interface SvgThemePalette {
   gradStart: string
@@ -11,6 +11,7 @@ interface SvgThemePalette {
   border: string
   surface: string
   surfaceBorder: string
+  heatBg: string
   text: string
   muted: string
   accent: string
@@ -36,88 +37,94 @@ const GITHUB_LIGHT_HEAT: [string, string, string, string, string] = [
 ]
 
 const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
-  iridescent: {
-    gradStart: "#18123B",
-    gradMid: "#0B1633",
-    gradEnd: "#062B24",
-    border: "rgba(255,255,255,0.18)",
-    surface: "rgba(6,8,16,0.38)",
-    surfaceBorder: "rgba(255,255,255,0.14)",
+  cobalt: {
+    gradStart: "#1A4BFF",
+    gradMid: "#143FE8",
+    gradEnd: "#0E34D6",
+    border: "rgba(255,255,255,0.24)",
+    surface: "rgba(8,10,18,0.28)",
+    surfaceBorder: "rgba(255,255,255,0.22)",
+    heatBg: "rgba(13,17,23,0.92)",
     text: "#FFFFFF",
-    muted: "#B4C2D9",
-    accent: "#34D399",
-    pillBg: "#34D399",
-    pillText: "#041610",
+    muted: "rgba(255,255,255,0.82)",
+    accent: "#FFD400",
+    pillBg: "#FFD400",
+    pillText: "#0B0C0E",
     heat: GITHUB_DARK_HEAT,
   },
-  solaris: {
-    gradStart: "#241452",
-    gradMid: "#2A123E",
-    gradEnd: "#3E1520",
-    border: "rgba(255,255,255,0.18)",
-    surface: "rgba(10,6,20,0.38)",
-    surfaceBorder: "rgba(255,255,255,0.14)",
+  chrome: {
+    gradStart: "#FFE033",
+    gradMid: "#FFD400",
+    gradEnd: "#FFC300",
+    border: "rgba(11,12,14,0.16)",
+    surface: "rgba(255,255,255,0.62)",
+    surfaceBorder: "rgba(11,12,14,0.14)",
+    heatBg: "rgba(255,255,255,0.88)",
+    text: "#0B0C0E",
+    muted: "rgba(11,12,14,0.74)",
+    accent: "#1A4BFF",
+    pillBg: "#0B0C0E",
+    pillText: "#FFD400",
+    heat: GITHUB_LIGHT_HEAT,
+  },
+  vermilion: {
+    gradStart: "#FF5247",
+    gradMid: "#FF3B30",
+    gradEnd: "#D91E2A",
+    border: "rgba(255,255,255,0.24)",
+    surface: "rgba(8,10,18,0.28)",
+    surfaceBorder: "rgba(255,255,255,0.22)",
+    heatBg: "rgba(13,17,23,0.94)",
     text: "#FFFFFF",
-    muted: "#D4BDE3",
-    accent: "#FB923C",
-    pillBg: "#FB923C",
-    pillText: "#1C0802",
+    muted: "rgba(255,255,255,0.84)",
+    accent: "#FFD400",
+    pillBg: "#0D1117",
+    pillText: "#39D353",
     heat: GITHUB_DARK_HEAT,
   },
-  hyperion: {
-    gradStart: "#151D4A",
-    gradMid: "#241345",
-    gradEnd: "#3D1036",
-    border: "rgba(255,255,255,0.18)",
-    surface: "rgba(8,6,20,0.38)",
-    surfaceBorder: "rgba(255,255,255,0.14)",
-    text: "#FFFFFF",
-    muted: "#C8BEE3",
-    accent: "#F472B6",
-    pillBg: "#F472B6",
-    pillText: "#1C0512",
-    heat: GITHUB_DARK_HEAT,
+  lime: {
+    gradStart: "#C7F94D",
+    gradMid: "#B8F527",
+    gradEnd: "#9EE617",
+    border: "rgba(11,12,14,0.16)",
+    surface: "rgba(255,255,255,0.60)",
+    surfaceBorder: "rgba(11,12,14,0.14)",
+    heatBg: "rgba(255,255,255,0.88)",
+    text: "#0B0C0E",
+    muted: "rgba(11,12,14,0.74)",
+    accent: "#1A4BFF",
+    pillBg: "#0B0C0E",
+    pillText: "#B8F527",
+    heat: GITHUB_LIGHT_HEAT,
   },
-  botanical: {
-    gradStart: "#08243E",
-    gradMid: "#082C38",
-    gradEnd: "#073626",
-    border: "rgba(255,255,255,0.18)",
-    surface: "rgba(4,12,20,0.38)",
-    surfaceBorder: "rgba(255,255,255,0.14)",
+  pink: {
+    gradStart: "#FF4D9A",
+    gradMid: "#FF2E88",
+    gradEnd: "#D81B6B",
+    border: "rgba(255,255,255,0.24)",
+    surface: "rgba(8,10,18,0.28)",
+    surfaceBorder: "rgba(255,255,255,0.22)",
+    heatBg: "rgba(13,17,23,0.92)",
     text: "#FFFFFF",
-    muted: "#A7CED6",
-    accent: "#4ADE80",
-    pillBg: "#4ADE80",
-    pillText: "#04180B",
-    heat: GITHUB_DARK_HEAT,
-  },
-  noir: {
-    gradStart: "#240E2B",
-    gradMid: "#1B112B",
-    gradEnd: "#2F1616",
-    border: "rgba(255,255,255,0.18)",
-    surface: "rgba(8,6,14,0.42)",
-    surfaceBorder: "rgba(255,255,255,0.14)",
-    text: "#FFFFFF",
-    muted: "#D4BDC7",
-    accent: "#FCD34D",
-    pillBg: "#FCD34D",
-    pillText: "#1E1102",
+    muted: "rgba(255,255,255,0.82)",
+    accent: "#FFD400",
+    pillBg: "#FFD400",
+    pillText: "#0B0C0E",
     heat: GITHUB_DARK_HEAT,
   },
   gallery: {
-    gradStart: "#F3EFE6",
-    gradMid: "#FAF8F4",
-    gradEnd: "#EFE9FC",
+    gradStart: "#FAF6EE",
+    gradMid: "#F6F0E4",
+    gradEnd: "#EFE8D8",
     border: "#D6CFC0",
     surface: "rgba(255,255,255,0.78)",
     surfaceBorder: "#DDD6C7",
-    text: "#09090B",
+    heatBg: "rgba(255,255,255,0.90)",
+    text: "#0B0C0E",
     muted: "#52525B",
-    accent: "#059669",
-    pillBg: "#09090B",
-    pillText: "#34D399",
+    accent: "#1A4BFF",
+    pillBg: "#0B0C0E",
+    pillText: "#B8F527",
     heat: GITHUB_LIGHT_HEAT,
   },
 }
@@ -125,10 +132,11 @@ const SVG_THEMES: Record<CardTheme, SvgThemePalette> = {
 function resolveCardTheme(raw: string): CardTheme {
   const lower = raw.toLowerCase()
   if (lower in SVG_THEMES) return lower as CardTheme
-  if (lower === "sunset") return "solaris"
-  if (lower === "berry") return "hyperion"
+  if (lower === "solaris" || lower === "sunset") return "vermilion"
+  if (lower === "hyperion" || lower === "berry") return "pink"
+  if (lower === "botanical") return "lime"
   if (lower === "cream" || lower === "alabaster") return "gallery"
-  return "iridescent"
+  return "cobalt"
 }
 
 function escapeXml(value: string): string {
@@ -265,14 +273,14 @@ export async function GET(request: Request) {
 
   <rect x="595" y="96" width="177" height="66" rx="12" fill="${p.surface}" stroke="${p.surfaceBorder}" />
   <text x="609" y="116" fill="${p.muted}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.2">TOP LANGUAGE</text>
-  <text x="609" y="146" fill="${p.text}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="800">${escapeXml(topLang ? `${topLang.name} ${topLang.percentage}%` : "Polyglot")}</text>
+  <text x="609" y="146" fill="${p.text}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="800">${escapeXml(topLang ? `${topLang.name} ${topLang.percentage < 1 ? "<1%" : `${topLang.percentage}%`}` : "Polyglot")}</text>
 
   <!-- Language Ribbon -->
   <rect x="28" y="176" width="744" height="6" rx="3" fill="${p.surface}" />
   ${langSegments}
 
   <!-- Heatmap Container -->
-  <rect x="28" y="194" width="744" height="106" rx="12" fill="${p.surface}" stroke="${p.surfaceBorder}" />
+  <rect x="28" y="194" width="744" height="106" rx="12" fill="${p.heatBg}" stroke="${p.surfaceBorder}" />
   ${heatmapSvg}
 
   <!-- Footer -->

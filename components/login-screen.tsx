@@ -79,12 +79,12 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
         <div className="flex items-center gap-2.5">
           <div
             className="h-8 w-8 rounded-full flex items-center justify-center text-white shadow"
-            style={{ background: "linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #7C3AED 100%)" }}
+            style={{ background: "linear-gradient(135deg, #1A4BFF 0%, #00D2FF 55%, #B8F527 100%)" }}
           >
             <Terminal className="h-4 w-4" />
           </div>
           <span className="font-display text-base font-extrabold tracking-tight text-white">
-            Dev<span className="font-serif italic text-emerald-300 font-normal text-lg">Wrapped</span>
+            Dev<span className="font-serif italic text-[#FFD400] font-normal text-lg">Wrapped</span>
           </span>
         </div>
         <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/80 liquid-glass px-3 py-1 rounded-full">
@@ -92,39 +92,39 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
         </span>
       </header>
 
-      {/* Main Aurora Hero + Head-to-Head Card */}
+      {/* Main Cobalt Primary Hero + Head-to-Head Card */}
       <div className="max-w-xl w-full mx-auto my-auto py-8 space-y-4">
         <div
           className="wrapped-stage-shadow rounded-[30px] p-7 sm:p-9 space-y-7 animate-atelier-in relative overflow-hidden"
           style={{
             background:
-              "radial-gradient(circle at 14% 16%, rgba(124, 58, 237, 0.72) 0%, transparent 52%), radial-gradient(circle at 86% 20%, rgba(6, 182, 212, 0.56) 0%, transparent 48%), radial-gradient(circle at 52% 94%, rgba(16, 185, 129, 0.54) 0%, transparent 56%), linear-gradient(155deg, #070B1E 0%, #0D1633 100%)",
-            border: "1px solid rgba(255, 255, 255, 0.18)",
+              "radial-gradient(circle at 86% 14%, rgba(0, 210, 255, 0.34) 0%, transparent 48%), linear-gradient(155deg, #1A4BFF 0%, #0E34D6 100%)",
+            border: "1px solid rgba(255, 255, 255, 0.24)",
           }}
         >
           <div className="mesh-grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
           <div className="text-center space-y-3.5 relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-300 font-semibold backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#FFD400] font-bold backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Zero-Signup GitHub Wrapped</span>
             </div>
 
             <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight text-white leading-[0.98]">
               Your {selectedYear},{" "}
-              <span className="font-serif italic font-normal text-emerald-300">Wrapped</span>
+              <span className="font-serif italic font-normal text-[#FFD400]">Wrapped</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-white/80 max-w-md mx-auto leading-relaxed">
-              Enter any GitHub handle to unlock a 10-chapter aurora story, collectible cards, and a
-              live README embed.
+            <p className="text-sm sm:text-base text-white/85 max-w-md mx-auto leading-relaxed">
+              Enter any GitHub handle to unlock a 10-chapter bright primary story, collectible
+              cards, and a live README embed.
             </p>
           </div>
 
           {activeError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-3 text-xs sm:text-sm text-rose-200 relative z-10"
+              className="flex items-start gap-2.5 rounded-2xl border border-[#FFD400]/45 bg-black/40 px-4 py-3 text-xs sm:text-sm text-[#FFD400] relative z-10"
             >
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{activeError}</span>
@@ -136,12 +136,12 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
             <div className="space-y-2">
               <label
                 htmlFor="github-username"
-                className="block text-[11px] font-mono uppercase tracking-widest text-white/75"
+                className="block text-[11px] font-mono uppercase tracking-widest text-white/85 font-semibold"
               >
                 GitHub Handle
               </label>
-              <div className="flex items-center rounded-2xl border border-white/20 bg-black/30 px-4 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/25 transition-all backdrop-blur-md">
-                <span className="font-mono text-white/60 select-none mr-1.5">@</span>
+              <div className="flex items-center rounded-2xl border border-white/25 bg-black/30 px-4 focus-within:border-[#FFD400] focus-within:ring-2 focus-within:ring-[#FFD400]/35 transition-all backdrop-blur-md">
+                <span className="font-mono text-white/70 select-none mr-1.5">@</span>
                 <input
                   id="github-username"
                   type="text"
@@ -153,17 +153,17 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
                   placeholder="username"
                   autoComplete="username"
                   spellCheck={false}
-                  className="w-full h-12 bg-transparent text-sm sm:text-base text-white placeholder:text-white/35 focus:outline-none font-mono"
+                  className="w-full h-12 bg-transparent text-sm sm:text-base text-white placeholder:text-white/45 focus:outline-none font-mono"
                 />
               </div>
             </div>
 
             {/* Year Selector */}
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-white/75">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-white/85 font-semibold">
                 Archive Year
               </span>
-              <div className="inline-flex rounded-full border border-white/20 bg-black/30 p-1 gap-1 backdrop-blur-md">
+              <div className="inline-flex rounded-full border border-white/25 bg-black/25 p-1 gap-1 backdrop-blur-md">
                 {years.map((yr) => {
                   const active = selectedYear === yr
                   return (
@@ -173,8 +173,8 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
                       onClick={() => setSelectedYear(yr)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
                         active
-                          ? "bg-white text-[#070B1E] font-bold shadow-sm"
-                          : "text-white/75 hover:text-white"
+                          ? "bg-[#FFD400] text-[#0B0C0E] font-bold shadow-sm"
+                          : "text-white/80 hover:text-white"
                       }`}
                     >
                       {yr}
@@ -187,10 +187,7 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
             <Button
               type="submit"
               size="lg"
-              className="w-full h-12 rounded-full font-display font-bold text-sm tracking-wide cursor-pointer shadow-lg border-0 text-white hover:opacity-95"
-              style={{
-                background: "linear-gradient(90deg, #10B981 0%, #06B6D4 52%, #6366F1 100%)",
-              }}
+              className="w-full h-12 rounded-full font-display font-black text-sm tracking-wide cursor-pointer shadow-lg border-0 bg-[#FFD400] text-[#0B0C0E] hover:bg-[#FFE14D]"
             >
               <span>Unwrap {selectedYear}</span>
               <ArrowRight className="h-4 w-4" />
@@ -200,9 +197,9 @@ export function LoginScreen({ initialYear, error, onLookup, onGitHubLogin }: Log
               <button
                 type="button"
                 onClick={onGitHubLogin}
-                className="inline-flex items-center gap-1 text-white/75 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-white/85 hover:text-[#FFD400] transition-colors cursor-pointer"
               >
-                <Lock className="h-3 w-3 text-emerald-300" />
+                <Lock className="h-3 w-3 text-[#FFD400]" />
                 <span>Include private repos? Connect GitHub →</span>
               </button>
             </div>

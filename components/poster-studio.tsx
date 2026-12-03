@@ -19,8 +19,8 @@ import { ContributionHeatmap, type PosterTheme } from "@/components/contribution
 import type { GitHubStats, GitHubUser } from "@/lib/types"
 
 type PosterAspect = "card" | "story"
-type CardLayout = "aurora" | "gallery" | "prism"
-type BlendKey = "iridescent" | "solaris" | "hyperion" | "botanical" | "noir"
+type CardLayout = "pop" | "gallery" | "prism"
+type BlendKey = "cobalt" | "chrome" | "vermilion" | "lime" | "pink"
 type UtilityTab = "embed" | "compare" | null
 
 interface PosterStudioProps {
@@ -31,88 +31,88 @@ interface PosterStudioProps {
 
 interface BlendTokens {
   label: string
+  isLight: boolean
   swatchGradient: string
-  auroraBg: string
+  popBg: string
   galleryWash: string
   accent: string
-  accentText: string
   pillBg: string
   pillText: string
   prismBorder: string
 }
 
 const COLOR_BLENDS: Record<BlendKey, BlendTokens> = {
-  iridescent: {
-    label: "Iridescent",
-    swatchGradient: "linear-gradient(135deg, #10B981 0%, #06B6D4 52%, #7C3AED 100%)",
-    auroraBg:
-      "radial-gradient(circle at 12% 14%, rgba(124, 58, 237, 0.80) 0%, transparent 52%), radial-gradient(circle at 88% 20%, rgba(6, 182, 212, 0.65) 0%, transparent 48%), radial-gradient(circle at 52% 94%, rgba(16, 185, 129, 0.65) 0%, transparent 56%), linear-gradient(155deg, #070B1E 0%, #0E1734 100%)",
+  cobalt: {
+    label: "Cobalt Blue",
+    isLight: false,
+    swatchGradient: "linear-gradient(135deg, #1A4BFF 0%, #00D2FF 100%)",
+    popBg:
+      "radial-gradient(circle at 88% 12%, rgba(0, 210, 255, 0.32) 0%, transparent 48%), linear-gradient(155deg, #1A4BFF 0%, #0E34D6 100%)",
     galleryWash:
-      "radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.18) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(124, 58, 237, 0.14) 0%, transparent 48%), #FAF8F4",
-    accent: "#34D399",
-    accentText: "#041610",
-    pillBg: "#34D399",
-    pillText: "#041610",
-    prismBorder: "linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #7C3AED 100%)",
+      "radial-gradient(circle at 90% 10%, rgba(26, 75, 255, 0.16) 0%, transparent 48%), #FAF6EE",
+    accent: "#FFD400",
+    pillBg: "#FFD400",
+    pillText: "#0B0C0E",
+    prismBorder: "linear-gradient(135deg, #1A4BFF 0%, #00D2FF 50%, #FFD400 100%)",
   },
-  solaris: {
-    label: "Solaris",
-    swatchGradient: "linear-gradient(135deg, #F97316 0%, #EC4899 52%, #4F46E5 100%)",
-    auroraBg:
-      "radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.82) 0%, transparent 52%), radial-gradient(circle at 88% 25%, rgba(249, 115, 22, 0.72) 0%, transparent 50%), radial-gradient(circle at 48% 94%, rgba(236, 72, 153, 0.68) 0%, transparent 54%), linear-gradient(155deg, #150C2E 0%, #24103B 100%)",
+  chrome: {
+    label: "Chrome Yellow",
+    isLight: true,
+    swatchGradient: "linear-gradient(135deg, #FFD400 0%, #FF9500 100%)",
+    popBg:
+      "radial-gradient(circle at 14% 14%, rgba(255, 245, 160, 0.52) 0%, transparent 48%), linear-gradient(155deg, #FFD400 0%, #FFC300 100%)",
     galleryWash:
-      "radial-gradient(circle at 90% 10%, rgba(249, 115, 22, 0.20) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(236, 72, 153, 0.16) 0%, transparent 48%), #FAF8F4",
-    accent: "#FB923C",
-    accentText: "#1C0802",
-    pillBg: "#FB923C",
-    pillText: "#1C0802",
-    prismBorder: "linear-gradient(135deg, #F97316 0%, #EC4899 50%, #4F46E5 100%)",
+      "radial-gradient(circle at 90% 10%, rgba(255, 212, 0, 0.25) 0%, transparent 48%), #FAF6EE",
+    accent: "#1A4BFF",
+    pillBg: "#0B0C0E",
+    pillText: "#FFD400",
+    prismBorder: "linear-gradient(135deg, #FFD400 0%, #FF6B00 50%, #1A4BFF 100%)",
   },
-  hyperion: {
-    label: "Hyperion",
-    swatchGradient: "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 52%, #EC4899 100%)",
-    auroraBg:
-      "radial-gradient(circle at 84% 16%, rgba(236, 72, 153, 0.72) 0%, transparent 50%), radial-gradient(circle at 14% 28%, rgba(59, 130, 246, 0.76) 0%, transparent 52%), radial-gradient(circle at 55% 94%, rgba(139, 92, 246, 0.68) 0%, transparent 54%), linear-gradient(155deg, #120B2E 0%, #21103C 100%)",
+  vermilion: {
+    label: "Vermilion Red",
+    isLight: false,
+    swatchGradient: "linear-gradient(135deg, #FF3B30 0%, #FF6B00 100%)",
+    popBg:
+      "radial-gradient(circle at 86% 16%, rgba(255, 130, 92, 0.30) 0%, transparent 48%), linear-gradient(155deg, #FF3B30 0%, #D91E2A 100%)",
     galleryWash:
-      "radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.20) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(59, 130, 246, 0.16) 0%, transparent 48%), #FAF8F4",
-    accent: "#F472B6",
-    accentText: "#1C0512",
-    pillBg: "#F472B6",
-    pillText: "#1C0512",
-    prismBorder: "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #EC4899 100%)",
+      "radial-gradient(circle at 90% 10%, rgba(255, 59, 48, 0.16) 0%, transparent 48%), #FAF6EE",
+    accent: "#39D353",
+    pillBg: "#0D1117",
+    pillText: "#39D353",
+    prismBorder: "linear-gradient(135deg, #FF3B30 0%, #FFD400 50%, #39D353 100%)",
   },
-  botanical: {
-    label: "Botanical",
-    swatchGradient: "linear-gradient(135deg, #22C55E 0%, #14B8A6 52%, #0284C7 100%)",
-    auroraBg:
-      "radial-gradient(circle at 86% 12%, rgba(34, 197, 94, 0.72) 0%, transparent 50%), radial-gradient(circle at 10% 35%, rgba(2, 132, 199, 0.74) 0%, transparent 52%), radial-gradient(circle at 55% 92%, rgba(20, 184, 166, 0.68) 0%, transparent 54%), linear-gradient(155deg, #051624 0%, #0A2736 100%)",
+  lime: {
+    label: "Acid Lime",
+    isLight: true,
+    swatchGradient: "linear-gradient(135deg, #B8F527 0%, #39D353 100%)",
+    popBg:
+      "radial-gradient(circle at 86% 14%, rgba(226, 255, 145, 0.48) 0%, transparent 48%), linear-gradient(155deg, #B8F527 0%, #9EE617 100%)",
     galleryWash:
-      "radial-gradient(circle at 90% 10%, rgba(34, 197, 94, 0.18) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(20, 184, 166, 0.16) 0%, transparent 48%), #FAF8F4",
-    accent: "#4ADE80",
-    accentText: "#04180B",
-    pillBg: "#4ADE80",
-    pillText: "#04180B",
-    prismBorder: "linear-gradient(135deg, #22C55E 0%, #14B8A6 50%, #0284C7 100%)",
+      "radial-gradient(circle at 90% 10%, rgba(184, 245, 39, 0.28) 0%, transparent 48%), #FAF6EE",
+    accent: "#1A4BFF",
+    pillBg: "#0B0C0E",
+    pillText: "#B8F527",
+    prismBorder: "linear-gradient(135deg, #B8F527 0%, #00D2FF 50%, #1A4BFF 100%)",
   },
-  noir: {
-    label: "Amber Noir",
-    swatchGradient: "linear-gradient(135deg, #F59E0B 0%, #F43F5E 52%, #312E81 100%)",
-    auroraBg:
-      "radial-gradient(circle at 86% 14%, rgba(251, 191, 36, 0.64) 0%, transparent 48%), radial-gradient(circle at 12% 28%, rgba(244, 63, 94, 0.68) 0%, transparent 52%), radial-gradient(circle at 52% 94%, rgba(49, 46, 129, 0.80) 0%, transparent 56%), linear-gradient(155deg, #1A0B22 0%, #291024 100%)",
+  pink: {
+    label: "Hyper Pink",
+    isLight: false,
+    swatchGradient: "linear-gradient(135deg, #FF2E88 0%, #6D28D9 100%)",
+    popBg:
+      "radial-gradient(circle at 14% 16%, rgba(255, 132, 188, 0.32) 0%, transparent 48%), linear-gradient(155deg, #FF2E88 0%, #D81B6B 100%)",
     galleryWash:
-      "radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.20) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(244, 63, 94, 0.14) 0%, transparent 48%), #FAF8F4",
-    accent: "#FCD34D",
-    accentText: "#1E1102",
-    pillBg: "#FCD34D",
-    pillText: "#1E1102",
-    prismBorder: "linear-gradient(135deg, #F59E0B 0%, #F43F5E 50%, #6366F1 100%)",
+      "radial-gradient(circle at 90% 10%, rgba(255, 46, 136, 0.16) 0%, transparent 48%), #FAF6EE",
+    accent: "#FFD400",
+    pillBg: "#FFD400",
+    pillText: "#0B0C0E",
+    prismBorder: "linear-gradient(135deg, #FF2E88 0%, #6D28D9 50%, #00D2FF 100%)",
   },
 }
 
 export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
   const router = useRouter()
-  const [layout, setLayout] = useState<CardLayout>("aurora")
-  const [blend, setBlend] = useState<BlendKey>("iridescent")
+  const [layout, setLayout] = useState<CardLayout>("pop")
+  const [blend, setBlend] = useState<BlendKey>("cobalt")
   const [aspect, setAspect] = useState<PosterAspect>("card")
   const [utilityTab, setUtilityTab] = useState<UtilityTab>(null)
   const [isDownloading, setIsDownloading] = useState(false)
@@ -124,6 +124,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
   const palette = COLOR_BLENDS[blend]
   const isGallery = layout === "gallery"
   const isPrism = layout === "prism"
+  const isLightCard = isGallery || (!isPrism && palette.isLight)
   const proxiedAvatar = `/api/avatar?url=${encodeURIComponent(user.avatar_url)}`
 
   const origin =
@@ -140,7 +141,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
       setIsDownloading(true)
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
-        backgroundColor: isGallery ? "#FAF8F4" : "#06060A",
+        backgroundColor: isGallery ? "#FAF6EE" : "#090A0D",
         pixelRatio: 3,
         style: {
           transform: "scale(1)",
@@ -190,33 +191,33 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
     window.open(target, "_blank", "noopener,noreferrer")
   }
 
-  const textColor = isGallery ? "#09090B" : "#FFFFFF"
-  const mutedColor = isGallery ? "#52525B" : "rgba(255, 255, 255, 0.72)"
-  const surfaceBg = isGallery
-    ? "rgba(255, 255, 255, 0.72)"
+  const textColor = isLightCard ? "#0B0C0E" : "#FFFFFF"
+  const mutedColor = isLightCard ? "rgba(11, 12, 14, 0.72)" : "rgba(255, 255, 255, 0.78)"
+  const surfaceBg = isLightCard
+    ? "rgba(255, 255, 255, 0.62)"
     : isPrism
-      ? "rgba(255, 255, 255, 0.05)"
-      : "rgba(6, 8, 16, 0.34)"
-  const surfaceBorder = isGallery
-    ? "1px solid rgba(9, 9, 11, 0.1)"
-    : "1px solid rgba(255, 255, 255, 0.15)"
-  const cardAccent = isGallery ? "#059669" : palette.accent
+      ? "rgba(255, 255, 255, 0.06)"
+      : "rgba(8, 10, 18, 0.30)"
+  const surfaceBorder = isLightCard
+    ? "1.5px solid rgba(11, 12, 14, 0.14)"
+    : "1.5px solid rgba(255, 255, 255, 0.22)"
+  const cardAccent = isLightCard ? "#1A4BFF" : palette.accent
 
   return (
-    <div className="space-y-4 flex flex-col items-center w-full">
-      {/* Layout + Aspect + Color Blend Controls */}
+    <div className="space-y-3.5 flex flex-col items-center w-full">
+      {/* Layout + Aspect + Bright Primary Swatches */}
       <div className="w-full max-w-sm space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex rounded-full border border-white/15 bg-black/35 p-1 gap-0.5">
-            {(["aurora", "gallery", "prism"] as CardLayout[]).map((item) => (
+            {(["pop", "gallery", "prism"] as CardLayout[]).map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => setLayout(item)}
                 className={`px-3 py-1 rounded-full text-[11px] font-mono capitalize transition-colors cursor-pointer ${
                   layout === item
-                    ? "bg-white text-[#06070B] font-bold"
-                    : "text-white/70 hover:text-white"
+                    ? "bg-[#FFD400] text-[#0B0C0E] font-bold"
+                    : "text-white/75 hover:text-white"
                 }`}
               >
                 {item}
@@ -230,8 +231,8 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               onClick={() => setAspect("card")}
               className={`px-2.5 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer ${
                 aspect === "card"
-                  ? "bg-white text-[#06070B] font-bold"
-                  : "text-white/70 hover:text-white"
+                  ? "bg-white text-[#0B0C0E] font-bold"
+                  : "text-white/75 hover:text-white"
               }`}
             >
               4:5
@@ -241,8 +242,8 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               onClick={() => setAspect("story")}
               className={`px-2.5 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer ${
                 aspect === "story"
-                  ? "bg-white text-[#06070B] font-bold"
-                  : "text-white/70 hover:text-white"
+                  ? "bg-white text-[#0B0C0E] font-bold"
+                  : "text-white/75 hover:text-white"
               }`}
             >
               9:16
@@ -250,10 +251,10 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           </div>
         </div>
 
-        {/* 5 Harmonious Multi-Stop Color Blend Swatches */}
+        {/* 5 Bright Primary Swatches */}
         <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-white/65">
-            Color Blend · {palette.label}
+          <span className="text-[10px] font-mono uppercase tracking-widest text-white/75">
+            Primary · {palette.label}
           </span>
           <div className="flex items-center gap-2">
             {(Object.keys(COLOR_BLENDS) as BlendKey[]).map((key) => {
@@ -263,10 +264,10 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
                   key={key}
                   type="button"
                   onClick={() => setBlend(key)}
-                  aria-label={`Select ${COLOR_BLENDS[key].label} color blend`}
+                  aria-label={`Select ${COLOR_BLENDS[key].label} theme`}
                   title={COLOR_BLENDS[key].label}
                   className={`h-5 w-5 rounded-full transition-transform cursor-pointer ${
-                    active ? "scale-125 ring-2 ring-white ring-offset-2 ring-offset-[#090B12]" : "opacity-80 hover:opacity-100"
+                    active ? "scale-125 ring-2 ring-white ring-offset-2 ring-offset-[#090A0D]" : "opacity-85 hover:opacity-100"
                   }`}
                   style={{ background: COLOR_BLENDS[key].swatchGradient }}
                 />
@@ -281,25 +282,25 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
         ref={cardRef}
         className="w-full max-w-sm rounded-[24px] transition-all"
         style={{
-          padding: isPrism ? "1.5px" : "0px",
+          padding: isPrism ? "2px" : "0px",
           background: isPrism ? palette.prismBorder : "transparent",
         }}
       >
         <div
-          className={`w-full rounded-[23px] p-4 flex flex-col justify-between relative overflow-hidden ${
+          className={`w-full rounded-[22px] p-4 flex flex-col justify-between relative overflow-hidden ${
             aspect === "story" ? "min-h-[430px]" : "min-h-[340px]"
           }`}
           style={{
             background: isGallery
               ? palette.galleryWash
               : isPrism
-                ? "#06060A"
-                : palette.auroraBg,
+                ? "#090A0D"
+                : palette.popBg,
             border: isPrism
               ? "none"
-              : isGallery
-                ? "1px solid rgba(9, 9, 11, 0.12)"
-                : "1px solid rgba(255, 255, 255, 0.18)",
+              : isLightCard
+                ? "1.5px solid rgba(11, 12, 14, 0.16)"
+                : "1.5px solid rgba(255, 255, 255, 0.22)",
             color: textColor,
           }}
         >
@@ -326,8 +327,8 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             <span
               className="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold shrink-0"
               style={{
-                backgroundColor: isGallery ? "#09090B" : palette.pillBg,
-                color: isGallery ? "#34D399" : palette.pillText,
+                backgroundColor: isGallery ? "#0B0C0E" : palette.pillBg,
+                color: isGallery ? "#B8F527" : palette.pillText,
               }}
             >
               {stats.archetype.percentileLabel}
@@ -353,7 +354,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             >
               {stats.totalContributions.toLocaleString()}
             </p>
-            <p className="text-sm font-serif italic pt-0.5" style={{ color: cardAccent }}>
+            <p className="text-sm font-serif italic pt-0.5 font-semibold" style={{ color: cardAccent }}>
               {stats.archetype.title}
             </p>
           </div>
@@ -403,7 +404,10 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           {/* Top Languages Strip */}
           {stats.topLanguages.length > 0 && (
             <div className="space-y-1 pt-2 relative z-10">
-              <div className="h-1.5 w-full rounded-full overflow-hidden flex gap-[2px]">
+              <div
+                className="h-1.5 w-full rounded-full overflow-hidden flex gap-[2px]"
+                style={{ background: isLightCard ? "rgba(11,12,14,0.12)" : "rgba(0,0,0,0.3)" }}
+              >
                 {stats.topLanguages.map((lang) => (
                   <div
                     key={lang.name}
@@ -433,7 +437,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           <div
             className="rounded-xl p-2 mt-2 relative z-10"
             style={{
-              background: isGallery ? "rgba(255, 255, 255, 0.85)" : "rgba(13, 17, 23, 0.72)",
+              background: isLightCard ? "rgba(255, 255, 255, 0.88)" : "rgba(13, 17, 23, 0.90)",
               border: surfaceBorder,
             }}
           >
@@ -441,8 +445,8 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
               days={stats.contributionCalendar}
               year={stats.year}
               variant="compact"
-              theme={(isGallery ? "gallery" : blend) as PosterTheme}
-              isLight={isGallery}
+              theme={(isLightCard ? "gallery" : "iridescent") as PosterTheme}
+              isLight={isLightCard}
             />
           </div>
 
@@ -450,7 +454,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
           <div
             className="pt-2 mt-2 flex items-center justify-between text-[10px] font-mono relative z-10"
             style={{
-              borderTop: isGallery ? "1px solid rgba(9,9,11,0.1)" : "1px solid rgba(255,255,255,0.14)",
+              borderTop: isLightCard ? "1px solid rgba(11,12,14,0.12)" : "1px solid rgba(255,255,255,0.18)",
               color: mutedColor,
             }}
           >
@@ -469,8 +473,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             type="button"
             onClick={handleDownload}
             disabled={isDownloading}
-            className="h-9 rounded-full font-bold text-xs cursor-pointer border-0 shadow-lg"
-            style={{ background: palette.swatchGradient, color: "#FFFFFF" }}
+            className="h-9 rounded-full font-bold text-xs cursor-pointer border-0 shadow-lg bg-[#FFD400] text-[#0B0C0E] hover:bg-[#FFE14D]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{isDownloading ? "Rendering..." : "Save Image"}</span>
@@ -482,7 +485,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             onClick={handleCopyLink}
             className="h-9 rounded-full border-white/20 bg-white/[0.08] hover:bg-white/[0.16] hover:text-white text-white text-xs cursor-pointer"
           >
-            {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Link2 className="h-3.5 w-3.5" />}
+            {isCopied ? <Check className="h-3.5 w-3.5 text-[#39D353]" /> : <Link2 className="h-3.5 w-3.5" />}
             <span>{isCopied ? "Link Copied" : "Copy Link"}</span>
           </Button>
         </div>
@@ -514,7 +517,7 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             onClick={() =>
               window.open("https://github.com/eddy1759/devwrapped", "_blank", "noopener,noreferrer")
             }
-            className="h-9 rounded-full border-emerald-400/35 bg-emerald-400/12 hover:bg-emerald-400/20 hover:text-emerald-200 text-emerald-300 text-xs font-semibold cursor-pointer"
+            className="h-9 rounded-full border-[#39D353]/40 bg-[#39D353]/15 hover:bg-[#39D353]/25 hover:text-[#39D353] text-[#39D353] text-xs font-semibold cursor-pointer"
           >
             <Star className="h-3.5 w-3.5" />
             <span>Star Repo</span>
@@ -528,11 +531,11 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             onClick={() => setUtilityTab((prev) => (prev === "embed" ? null : "embed"))}
             className={`h-9 rounded-full border text-[11px] font-mono inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               utilityTab === "embed"
-                ? "border-white/35 bg-white/15 text-white font-semibold"
-                : "border-white/12 bg-white/[0.04] text-white/75 hover:text-white"
+                ? "border-[#FFD400]/60 bg-[#FFD400]/15 text-[#FFD400] font-bold"
+                : "border-white/15 bg-white/[0.05] text-white/80 hover:text-white"
             }`}
           >
-            <Code2 className="h-3.5 w-3.5 text-emerald-300" />
+            <Code2 className="h-3.5 w-3.5" />
             <span>README Embed</span>
           </button>
 
@@ -541,77 +544,86 @@ export function PosterStudio({ user, stats, onOpenYoy }: PosterStudioProps) {
             onClick={() => setUtilityTab((prev) => (prev === "compare" ? null : "compare"))}
             className={`h-9 rounded-full border text-[11px] font-mono inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               utilityTab === "compare"
-                ? "border-white/35 bg-white/15 text-white font-semibold"
-                : "border-white/12 bg-white/[0.04] text-white/75 hover:text-white"
+                ? "border-[#1A4BFF]/60 bg-[#1A4BFF]/25 text-white font-bold"
+                : "border-white/15 bg-white/[0.05] text-white/80 hover:text-white"
             }`}
           >
-            <Swords className="h-3.5 w-3.5 text-violet-300" />
+            <Swords className="h-3.5 w-3.5" />
             <span>VS &amp; YoY</span>
           </button>
         </div>
 
-        {utilityTab === "compare" && (
-          <div className="liquid-tile rounded-2xl p-3 space-y-2.5 animate-atelier-in">
-            {stats.year > 2020 && onOpenYoy && (
-              <button
-                type="button"
-                onClick={onOpenYoy}
-                className="w-full h-9 rounded-full border border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 text-xs font-mono font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <History className="h-3.5 w-3.5" />
-                <span>Compare {stats.year} vs {stats.year - 1}</span>
-              </button>
-            )}
-
-            <form onSubmit={handleCompareFriend} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={friendHandle}
-                onChange={(e) => setFriendHandle(e.target.value)}
-                placeholder="@friend to duel..."
-                aria-label="Compare against another GitHub username"
-                className="flex-1 h-9 rounded-full border border-white/15 bg-black/35 px-3.5 text-xs font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
-              />
-              <Button
-                type="submit"
-                variant="outline"
-                className="h-9 px-3.5 rounded-full border-white/15 bg-white/[0.08] hover:bg-white/[0.16] hover:text-white text-white text-xs font-mono cursor-pointer"
-              >
-                <Swords className="h-3.5 w-3.5 text-emerald-300" />
-                <span>VS</span>
-              </Button>
-            </form>
-          </div>
-        )}
-
         {utilityTab === "embed" && (
-          <div className="liquid-tile rounded-2xl p-3.5 space-y-2.5 text-left animate-atelier-in">
+          <div className="rounded-2xl border border-white/15 bg-black/40 p-3.5 space-y-2.5 animate-atelier-in">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-white/75">
-                <Code2 className="h-3.5 w-3.5 text-emerald-300" />
-                <span>Live GitHub README SVG</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#FFD400] font-semibold">
+                Live GitHub README SVG
               </span>
               <button
                 type="button"
                 onClick={handleCopyMarkdown}
-                className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-300 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-mono text-white/85 hover:text-[#FFD400] cursor-pointer"
               >
-                {isMarkdownCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                <span>{isMarkdownCopied ? "Copied!" : "Copy Markdown"}</span>
+                {isMarkdownCopied ? (
+                  <>
+                    <Check className="h-3 w-3 text-[#39D353]" />
+                    <span className="text-[#39D353]">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>Copy Markdown</span>
+                  </>
+                )}
               </button>
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-white/15 bg-black/40">
-              <img
-                src={cardApiPath}
-                alt={`Live GitHub README SVG preview for @${user.login}`}
-                className="w-full h-auto block"
-              />
-            </div>
+            <img
+              src={cardApiPath}
+              alt={`Live GitHub README SVG preview for @${user.login}`}
+              className="w-full rounded-xl border border-white/10"
+            />
 
-            <pre className="rounded-lg bg-black/40 border border-white/10 px-2.5 py-2 text-[10px] font-mono text-white/75 overflow-x-auto whitespace-nowrap">
-              {readmeMarkdown}
+            <pre className="text-[10px] font-mono text-white/75 bg-black/50 rounded-lg p-2 overflow-x-auto">
+              <code>{readmeMarkdown}</code>
             </pre>
+          </div>
+        )}
+
+        {utilityTab === "compare" && (
+          <div className="rounded-2xl border border-white/15 bg-black/40 p-3.5 space-y-2.5 animate-atelier-in">
+            {onOpenYoy && stats.year > 2020 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onOpenYoy}
+                className="w-full h-9 rounded-full border-[#B8F527]/35 bg-[#B8F527]/12 hover:bg-[#B8F527]/22 hover:text-[#B8F527] text-[#B8F527] text-xs font-mono cursor-pointer"
+              >
+                <History className="h-3.5 w-3.5" />
+                <span>
+                  Compare {stats.year} vs {stats.year - 1}
+                </span>
+              </Button>
+            )}
+
+            <form onSubmit={handleCompareFriend} className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={friendHandle}
+                onChange={(e) => setFriendHandle(e.target.value)}
+                placeholder="@friend handle"
+                aria-label="Compare against another GitHub user"
+                className="flex-1 h-9 rounded-full border border-white/15 bg-black/40 px-3.5 text-xs font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD400]"
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                className="h-9 px-3.5 rounded-full border-white/20 bg-white/[0.08] hover:bg-white/[0.16] hover:text-white text-white text-xs font-mono cursor-pointer"
+              >
+                <Swords className="h-3.5 w-3.5" />
+                <span>VS</span>
+              </Button>
+            </form>
           </div>
         )}
       </div>
