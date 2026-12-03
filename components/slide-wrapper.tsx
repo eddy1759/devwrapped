@@ -117,18 +117,18 @@ export function SlideWrapper({
     return () => clearTimeout(timer)
   }, [shouldAnimateTeaser, teaser])
 
-  const textClass = theme.isLight ? "text-[#09090B]" : "text-white"
-  const chapterClass = theme.isLight ? "text-zinc-600" : "text-white/65"
+  const textClass = theme.isLight ? "text-[#0B0C0E]" : "text-white"
+  const chapterClass = theme.isLight ? "text-[#0B0C0E]/75 font-semibold" : "text-white/75"
 
   const pillStyle = theme.isLight
     ? {
-        backgroundColor: "rgba(255, 255, 255, 0.72)",
-        borderColor: "rgba(9, 9, 11, 0.12)",
-        color: theme.accent,
+        backgroundColor: "rgba(255, 255, 255, 0.80)",
+        borderColor: "rgba(11, 12, 14, 0.16)",
+        color: "#0B0C0E",
       }
     : {
-        backgroundColor: "rgba(255, 255, 255, 0.11)",
-        borderColor: "rgba(255, 255, 255, 0.22)",
+        backgroundColor: "rgba(0, 0, 0, 0.25)",
+        borderColor: "rgba(255, 255, 255, 0.26)",
         color: "#FFFFFF",
       }
 
@@ -145,8 +145,8 @@ export function SlideWrapper({
       style={{
         background: theme.meshBackground,
         border: theme.isLight
-          ? "1px solid rgba(9, 9, 11, 0.12)"
-          : "1px solid rgba(255, 255, 255, 0.18)",
+          ? "1.5px solid rgba(11, 12, 14, 0.16)"
+          : "1px solid rgba(255, 255, 255, 0.22)",
       }}
     >
       {/* Silk grain layer eliminates radial gradient banding */}
@@ -160,7 +160,7 @@ export function SlideWrapper({
           <div className="flex items-center justify-between gap-2 pt-0.5">
             {eyebrow ? (
               <div
-                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] font-semibold backdrop-blur-md"
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] font-bold backdrop-blur-md"
                 style={pillStyle}
               >
                 <span style={{ color: theme.accent }}>{eyebrowIcon}</span>
@@ -188,15 +188,15 @@ export function SlideWrapper({
           <div className="w-full flex flex-col items-center justify-center text-center px-3 space-y-3 animate-teaser-in">
             <h2
               className={`font-display text-3xl sm:text-4xl font-black tracking-tight leading-[1.05] ${
-                theme.isLight ? "text-[#09090B]" : "text-white"
+                theme.isLight ? "text-[#0B0C0E]" : "text-white"
               }`}
             >
               {teaser}
             </h2>
             {teaserSub && (
               <p
-                className={`text-xs sm:text-sm font-mono ${
-                  theme.isLight ? "text-zinc-600" : "text-white/75"
+                className={`text-xs sm:text-sm font-mono font-medium ${
+                  theme.isLight ? "text-[#0B0C0E]/75" : "text-white/80"
                 }`}
               >
                 {teaserSub}
@@ -204,7 +204,7 @@ export function SlideWrapper({
             )}
             <div
               className={`w-28 h-1.5 rounded-full overflow-hidden ${
-                theme.isLight ? "bg-black/10" : "bg-white/15"
+                theme.isLight ? "bg-black/15" : "bg-white/20"
               }`}
             >
               <div
@@ -221,12 +221,11 @@ export function SlideWrapper({
       {nextAccent && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-2 -right-2 h-9 w-9 rounded-xl rotate-12 opacity-75"
+          className="pointer-events-none absolute -bottom-2 -right-2 h-10 w-10 rounded-xl rotate-12 opacity-90 border-2"
           style={{
             backgroundColor: nextAccent,
-            boxShadow: theme.isLight
-              ? "-2px -2px 0 rgba(9, 9, 11, 0.25)"
-              : "-2px -2px 0 rgba(255, 255, 255, 0.22)",
+            borderColor: theme.isLight ? "rgba(11, 12, 14, 0.24)" : "rgba(255, 255, 255, 0.28)",
+            boxShadow: "-2px -2px 0 rgba(11, 12, 14, 0.25)",
           }}
         />
       )}
